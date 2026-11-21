@@ -1,0 +1,21 @@
+# Lingkungan Python
+.venv/
+__pycache__/
+
+# Data dan media besar (diunduh terpisah, tidak masuk GitHub)
+dataset/
+media/
+
+# Hasil training (model final ditambahkan sendiri nanti)
+models/
+runs/
+training/runs/
+
+# Catatan kerja pribadi (keputusan K08)
+catatan/
+soal/
+referensi/
+prompt-inisiasi.md
+
+# Sistem
+.DS_Store
