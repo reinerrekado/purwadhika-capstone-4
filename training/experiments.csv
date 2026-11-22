@@ -1,0 +1,11 @@
+name,weights,data,augmentation,epochs,mAP50,mAP50-95,precision,recall,AP50_bus,AP50_car,AP50_van,minutes
+E2_n_clean_default,yolo26n.pt,dataset_clean,default,30,0.9024,0.7086,0.9209,0.802,0.9334,0.9015,0.8724,41.9
+E3_n_clean_photometric,yolo26n.pt,dataset_clean,photometric,30,0.8475,0.6522,0.9118,0.748,0.8669,0.824,0.8516,38.3
+E4_n_clean_none,yolo26n.pt,dataset_clean,none,30,0.8152,0.6311,0.8483,0.8059,0.8295,0.7873,0.8288,35.7
+E5_s_clean_default,yolo26s.pt,dataset_clean,default,29,0.8934,0.6926,0.8518,0.8402,0.9329,0.895,0.8522,42.6
+E6_s_clean_photometric,yolo26s.pt,dataset_clean,photometric,30,0.8273,0.6286,0.8369,0.796,0.8502,0.8338,0.7979,45.5
+E1_n_original_default,yolo26n.pt,dataset,default,30,0.9064,0.7104,0.8572,0.8265,0.936,0.8996,0.8837,43.3
+E7_n_masked_default,yolo26n.pt,dataset_masked,default,30,0.8737,0.6841,0.8221,0.824,0.9249,0.8422,0.8539,38.2
+E8_rtdetr_masked_default,rtdetr-l.pt,dataset_masked,default,28,0.8755,0.6938,0.8652,0.8356,0.9442,0.8285,0.8537,174.7
+E9_n_masked_default_1280,yolo26n.pt,dataset_masked,default,30,0.8761,0.6854,0.832,0.8517,0.9255,0.8224,0.8803,125.9
+E10_s_masked_default,yolo26s.pt,dataset_masked,default,30,0.8675,0.6919,0.8343,0.8257,0.9382,0.8233,0.8409,39.1

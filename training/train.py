@@ -1,6 +1,6 @@
 """Melatih satu eksperimen YOLO, mengujinya di data uji, lalu mencatat hasilnya.
 
-Cara pakai:  python train.py <nama> <bobot_awal> <dataset.yaml> <augmentasi> [epoch]
+Cara pakai:  python train.py <nama> <bobot_awal> <dataset.yaml> <augmentasi> [epoch] [batch] [ukuran_gambar]
 Contoh:      python train.py E3_n_clean_photometric yolo26n.pt data/dataset.yaml photometric
 """
 import csv
@@ -8,11 +8,14 @@ import sys
 import time
 from pathlib import Path
 
-from ultralytics import YOLO
+from ultralytics import RTDETR, YOLO
 
 HERE = Path(__file__).parent
 RUNS = str(HERE / "runs")
 RESULTS = HERE / "experiments.csv"
+# Proses pemuat data. Validasi memakai dua kali angka ini, dan tiap proses memesan ±3 GB memori
+# virtual di Windows. Dengan 8 atau 4, PC kehabisan memori virtual saat validasi (E8, E9).
+WORKERS = 1
 
 # Tiga cara augmentasi yang dibandingkan.
 NO_GEOMETRY = dict(translate=0.0, scale=0.0, fliplr=0.0, mosaic=0.0)
@@ -23,10 +26,15 @@ AUGMENTATION = {
 }
 
 
+def load_model(path):
+    """RT-DETR dan YOLO memakai kelas pemuat yang berbeda di Ultralytics."""
+    return RTDETR(path) if "rtdetr" in str(path).lower() else YOLO(path)
+
+
 def test_and_log(name, best_path, weights, data, augmentation, epochs, minutes):
     """Uji bobot terbaik di data uji, lalu catat satu baris hasil ke experiments.csv."""
     # Data uji tidak pernah dilihat saat training.
-    test = YOLO(best_path).val(data=data, split="test", project=RUNS, name=name + "_test", exist_ok=True)
+    test = load_model(best_path).val(data=data, split="test", workers=WORKERS, project=RUNS, name=name + "_test", exist_ok=True)
 
     row = {
         "name": name,
@@ -51,12 +59,12 @@ def test_and_log(name, best_path, weights, data, augmentation, epochs, minutes):
         writer.writerow(row)
 
 
-def main(name, weights, data, augmentation, epochs=30):
+def main(name, weights, data, augmentation, epochs=30, batch=16, image_size=640):
     start = time.time()
 
     # Latih. Bobot terbaik dipilih otomatis dari data validasi.
-    model = YOLO(weights)
-    model.train(data=data, epochs=int(epochs), imgsz=640, batch=16, seed=0,
+    model = load_model(weights)
+    model.train(data=data, epochs=int(epochs), imgsz=int(image_size), batch=int(batch), seed=0, workers=WORKERS,
                 project=RUNS, name=name, exist_ok=True, **AUGMENTATION[augmentation])
 
     minutes = round((time.time() - start) / 60, 1)
