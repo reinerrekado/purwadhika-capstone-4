@@ -1,0 +1,23 @@
+{
+ "case": "gpo",
+ "seconds": 246.4,
+ "counts": {
+  "Keluar": {
+   "car": 3,
+   "van": 0,
+   "bus": 0
+  },
+  "Masuk": {
+   "car": 9,
+   "van": 0,
+   "bus": 0
+  }
+ },
+ "model": "E11",
+ "imgsz": 640,
+ "conf": 0.25,
+ "stride": 3,
+ "line": 0.64,
+ "point": "bawah",
+ "process_seconds": 200
+}

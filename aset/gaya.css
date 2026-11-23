@@ -1,0 +1,35 @@
+/* Elemen Lalins (dari design system 22 November) di atas tata letak dashboard.
+   Bagian 1 memberi bentuk pada elemen bawaan Streamlit; bagian 2 adalah kartu arah dan tabel yang ditulis sebagai HTML. */
+
+/* 1. Ubin putih tanpa garis di atas latar abu */
+[class*="st-key-ubin_"] { background: #FFFFFF; border-radius: 16px; padding: 16px; }
+[data-testid="stMetric"] { background: #FFFFFF; border: 0; border-radius: 10px; padding: 16px; }
+[data-testid="stMetricLabel"] p { font-size: 12px; line-height: 16px; font-weight: 500; color: #535E78; }
+[data-testid="stMetricValue"] { font-weight: 400; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+[data-testid="stVideo"] { border-radius: 10px; }
+
+/* 2. Kartu arah: nama, pil status, angka arus, meter derajat kejenuhan, rincian */
+.ll-dir { background: #FFFFFF; border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.ll-dir-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ll-dir-name { margin: 0; font-size: 15px; line-height: 24px; font-weight: 600; }
+.ll-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.ll-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ll-pill-baik { background: #E2EBFC; color: #1557D6; }
+.ll-pill-peringatan { background: #FBE5DE; color: #B5361A; }
+.ll-label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: #535E78; }
+.ll-value { margin: 0; font-size: 38px; line-height: 42px; font-weight: 400; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ll-value small { font-size: 15px; letter-spacing: 0; color: #535E78; }
+.ll-meter { position: relative; height: 8px; border-radius: 999px; background: #D6DBE7; }
+.ll-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #1557D6; }
+.ll-meter-peringatan i { background: #B5361A; }
+.ll-meter::after { content: ""; position: absolute; left: 85%; top: -4px; bottom: -4px; width: 2px; background: #101A33; }
+.ll-meter-note { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #535E78; font-variant-numeric: tabular-nums; }
+.ll-facts { display: grid; }
+.ll-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #D6DBE7; font-size: 13px; line-height: 20px; }
+.ll-facts span { color: #535E78; }
+
+/* Tabel laporan: tanpa kotak, hanya garis antarbaris */
+.ll-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.ll-table th { font-size: 12px; line-height: 16px; font-weight: 500; color: #535E78; text-align: left; padding: 0 12px 8px; white-space: nowrap; border: 0; }
+.ll-table td { padding: 12px; border: 0; border-top: 1px solid #D6DBE7; vertical-align: top; }
+.ll-scroll { overflow-x: auto; }

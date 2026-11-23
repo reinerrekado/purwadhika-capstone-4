@@ -1,0 +1,20 @@
+"""Lalins: aplikasi Streamlit untuk menghitung kendaraan (car, van, bus) dari rekaman kamera.
+
+Jalankan:  streamlit run app.py
+Berkas ini hanya mengatur tampilan umum dan navigasi; isi tiap halaman ada di folder halaman/.
+"""
+from pathlib import Path
+
+import streamlit as st
+
+st.set_page_config(page_title="Lalins", page_icon="aset/lalins-mark.svg", layout="wide")
+st.logo("aset/lalins-lockup.svg", size="large", icon_image="aset/lalins-mark.svg")
+st.html(f"<style>{Path('aset/gaya.css').read_text()}</style>")      # bentuk elemen dari design system Lalins
+
+page = st.navigation([
+    st.Page("halaman/pantau.py", title="Pantau", icon=":material/videocam:", default=True),
+    st.Page("halaman/coba.py", title="Coba berkas sendiri", icon=":material/upload_file:", url_path="coba"),
+    st.Page("halaman/kinerja.py", title="Kinerja model", icon=":material/monitoring:", url_path="kinerja"),
+])
+st.sidebar.caption("Model E11 · YOLO26n\n\nMenghitung car, van, dan bus. Truk dan motor tidak dihitung.")
+page.run()

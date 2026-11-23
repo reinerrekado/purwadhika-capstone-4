@@ -6,8 +6,9 @@ __pycache__/
 dataset/
 media/
 
-# Hasil training (model final ditambahkan sendiri nanti)
-models/
+# Hasil training: hanya model terpilih yang masuk GitHub
+models/*
+!models/best.pt
 runs/
 training/runs/
 
@@ -21,3 +22,4 @@ prompt-inisiasi.md
 .DS_Store
 .claude/
 *.pt
+!models/best.pt

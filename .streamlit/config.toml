@@ -1,0 +1,35 @@
+# Tema Lalins untuk Streamlit: latar abu (kertas), ubin dan sidebar putih, satu warna aksen biru.
+[theme]
+base = "light"
+primaryColor = "#1557D6"                 # rambu
+backgroundColor = "#EEF1F6"              # kertas
+secondaryBackgroundColor = "#FFFFFF"     # isian
+textColor = "#101A33"                    # aspal
+linkColor = "#1557D6"
+borderColor = "#D6DBE7"                  # garis
+showWidgetBorder = true
+showSidebarBorder = false
+baseRadius = "0.625rem"
+buttonRadius = "0.625rem"
+font = "Manrope:https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap, sans-serif"
+baseFontSize = 15
+headingFontWeights = [600, 600, 600]
+headingFontSizes = ["1.75rem", "1.25rem", "1.05rem"]
+metricValueFontSize = "2rem"
+paddingTop = "3.5rem"
+metricValueFontWeight = 400
+chartCategoricalColors = ["#1557D6", "#101A33", "#A8329A", "#E0A422"]
+dataframeHeaderBackgroundColor = "#F3F5F9"
+blueColor = "#1557D6"
+blueBackgroundColor = "#E2EBFC"
+blueTextColor = "#1557D6"
+redColor = "#B5361A"
+redBackgroundColor = "#FBE5DE"
+redTextColor = "#B5361A"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF1F6"
+
+[client]
+toolbarMode = "minimal"

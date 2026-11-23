@@ -1,0 +1,99 @@
+"""Video: tracking dan line crossing, frame demi frame.
+
+Dipakai di dua tempat dengan kode yang sama:
+1. Aplikasi (halaman Coba berkas sendiri): video contoh 30 detik dijalankan langsung di CPU server.
+2. PC ber-GPU, sebelum aplikasi dipakai: rekaman penuh diproses menjadi video hasil dan hitungan untuk halaman Pantau.
+   python -m vehicle.video <video> <keluaran.mp4> <keluaran.json> <ruas|gpo>
+"""
+import json
+import sys
+import time
+
+import cv2
+from ultralytics import YOLO
+
+from vehicle.detect import CLASSES, MODEL_PATH, draw
+
+# Pengaturan tiap kasus. line: posisi counting line dari atas frame (0-1).
+# point: titik acuan bounding box yang harus melintasi garis (tengah untuk CCTV, bawah untuk gerbang).
+# ways: nama arah saat titik bergerak ke atas frame, lalu ke bawah frame.
+SETTINGS = {
+    "ruas": {"line": 0.38, "point": "tengah", "ways": ("Arah Cimanggis", "Arah Cibitung"), "stride": 2},
+    "gpo": {"line": 0.64, "point": "bawah", "ways": ("Keluar", "Masuk"), "stride": 3},
+}
+
+
+def run(path, case, conf=0.25, imgsz=640):
+    """Generator. Tiap frame yang diambil menghasilkan (frame bergambar, hitungan sejauh ini, detik video)."""
+    s = SETTINGS[case]
+    up, down = s["ways"]
+    model = YOLO(MODEL_PATH)                 # model baru tiap video, supaya ID tracking mulai dari nol
+    cap = cv2.VideoCapture(path)
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    last_y, counted = {}, {}                 # posisi terakhir tiap ID, dan arah ID yang sudah dihitung
+    counts = {way: {name: 0 for name in CLASSES} for way in s["ways"]}
+    n = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if n % s["stride"] == 0:
+            result = model.track(frame, persist=True, tracker="bytetrack.yaml", conf=conf, imgsz=imgsz, verbose=False)[0]
+            height = frame.shape[0]
+            boxes, labels = [], []
+            ids = result.boxes.id.int().tolist() if result.boxes.id is not None else []
+            for (x1, y1, x2, y2), k, c, i in zip(result.boxes.xyxy.tolist(), result.boxes.cls.int().tolist(), result.boxes.conf.tolist(), ids):
+                name = model.names[k]
+                y = (y2 if s["point"] == "bawah" else (y1 + y2) / 2) / height
+                # Line crossing: ID dihitung satu kali, saat titiknya pindah ke sisi garis yang lain
+                if i in last_y and i not in counted:
+                    if last_y[i] < s["line"] <= y:
+                        counted[i] = down
+                    elif last_y[i] > s["line"] >= y:
+                        counted[i] = up
+                    if i in counted:
+                        counts[counted[i]][name] += 1
+                last_y[i] = y
+                boxes.append((name, c, int(x1), int(y1), int(x2), int(y2)))
+                labels.append(f"{name} ID {i}")
+            yield draw_frame(frame, boxes, labels, s["line"], counts), counts, n / fps
+        n += 1
+    cap.release()
+
+
+def draw_frame(frame, boxes, labels, line, counts):
+    """Bounding box dengan ID, counting line putih, dan hitungan per arah di pojok kiri atas."""
+    out = draw(frame, boxes, labels)
+    h, w = out.shape[:2]
+    y = int(line * h)
+    cv2.line(out, (0, y), (w, y), (255, 255, 255), max(3, w // 400))
+    text = "   ".join(f"{way}: {sum(c.values())}" for way, c in counts.items())
+    scale = w / 1280
+    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * scale, 2)
+    cv2.rectangle(out, (0, 0), (tw + int(32 * scale), th + int(28 * scale)), (255, 255, 255), -1)
+    cv2.putText(out, text, (int(16 * scale), th + int(14 * scale)), cv2.FONT_HERSHEY_SIMPLEX, 0.8 * scale, (51, 26, 16), 2, cv2.LINE_AA)
+    return out
+
+
+if __name__ == "__main__":
+    # Memproses rekaman penuh di PC: menulis video hasil dan hitungan akhir untuk halaman Pantau
+    source, video_out, json_out, case = sys.argv[1:5]
+    cap = cv2.VideoCapture(source)
+    fps, total_frames = cap.get(cv2.CAP_PROP_FPS), cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    cap.release()
+    writer, start = None, time.time()
+    for frame, counts, second in run(source, case):
+        done = second / (total_frames / fps)
+        if int(done * 20) > int((done - 1 / total_frames * SETTINGS[case]["stride"]) * 20):   # cetak tiap 5%
+            took = time.time() - start
+            print(f"  {done:4.0%} · detik video {second:.0f} · {took:.0f} dtk berjalan · sisa ±{took / max(done, 0.01) - took:.0f} dtk", flush=True)
+        if writer is None:
+            out_fps = fps / SETTINGS[case]["stride"]
+            writer = cv2.VideoWriter(video_out, cv2.VideoWriter_fourcc(*"mp4v"), out_fps, (frame.shape[1], frame.shape[0]))
+        writer.write(frame)
+    writer.release()
+    s = SETTINGS[case]
+    report = {"case": case, "seconds": round(total_frames / fps, 1), "counts": counts, "model": "E11", "imgsz": 640, "conf": 0.25,
+              "stride": s["stride"], "line": s["line"], "point": s["point"], "process_seconds": round(time.time() - start)}
+    json.dump(report, open(json_out, "w"), indent=1, ensure_ascii=False)
+    print(json.dumps(report, ensure_ascii=False))

@@ -1,0 +1,9 @@
+Eksperimen,Pertanyaan,Yang dicoba,Hasil,Keputusan
+E1,Seberapa bagus model dasar?,YOLO26n pada dataset asli,"mAP50 0,906, tetapi 30% image test punya kembaran di train (data leakage)",Angka ini tidak dipegang; split dibersihkan
+E2,Berapa angkanya tanpa data leakage?,Dataset yang sudah dibersihkan,"0,902",Menjadi patokan
+"E3, E4",Augmentation mana yang terbaik?,"Photometric saja (saran soal), dan tanpa augmentation","0,848 dan 0,815, lawan default 0,902",Augmentation default dipakai
+"E5, E6",Apakah model lebih besar lebih baik?,YOLO26s,"0,893 dan 0,827",Tidak; tetap YOLO26n
+E7,Kenapa di foto jalan sungguhan hanya 32% kendaraan ditemukan?,Masking: kendaraan tanpa label di train set ditutup,"Field test naik dari 32,2% menjadi 46,8%; test set 0,874",Masking dipakai
+E8,Apakah arsitektur lain lebih baik?,RT-DETR-l,"0,876, dengan waktu training 4,6 kali lebih lama",Tidak dipakai
+"E9, E10","Apakah training di image size 1280, atau YOLO26s dengan masking, menolong?",YOLO26n di image size 1280; YOLO26s,"0,876 dan 0,868; field test E9 paling tinggi 37,4%",Tidak dipakai
+E11 (dipakai),Kenapa bus dan truk di CCTV terbaca car?,Train set ditambah 75 frame CCTV yang dilabeli sendiri,"Test set 0,871 (seri dengan E7). Di CCTV Cimanggis bus mulai dikenali dan truk tidak lagi terhitung car; di CCTV Cawang hari berbeda, 2 dari 2 bus terhitung sebagai bus (E7: 0 dari 2)","Dipilih, karena aplikasinya membaca CCTV"
