@@ -13,7 +13,7 @@ st.html(f"<style>{Path('aset/gaya.css').read_text()}</style>")      # bentuk ele
 
 page = st.navigation([
     st.Page("halaman/pantau.py", title="Pantau", icon=":material/videocam:", default=True),
-    st.Page("halaman/coba.py", title="Coba berkas sendiri", icon=":material/upload_file:", url_path="coba"),
+    st.Page("halaman/coba.py", title="Coba", icon=":material/play_circle:", url_path="coba"),
     st.Page("halaman/kinerja.py", title="Kinerja model", icon=":material/monitoring:", url_path="kinerja"),
 ])
 st.sidebar.caption("Model E11 · YOLO26n\n\nMenghitung car, van, dan bus. Truk dan motor tidak dihitung.")

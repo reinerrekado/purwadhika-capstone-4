@@ -1,7 +1,7 @@
 """Video: tracking dan line crossing, frame demi frame.
 
 Dipakai di dua tempat dengan kode yang sama:
-1. Aplikasi (halaman Coba berkas sendiri): video contoh 30 detik dijalankan langsung di CPU server.
+1. Aplikasi (halaman Coba): video contoh 30 detik dijalankan langsung di CPU server.
 2. PC ber-GPU, sebelum aplikasi dipakai: rekaman penuh diproses menjadi video hasil dan hitungan untuk halaman Pantau.
    python -m vehicle.video <video> <keluaran.mp4> <keluaran.json> <ruas|gpo>
 """

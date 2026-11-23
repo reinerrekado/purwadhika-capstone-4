@@ -10,7 +10,7 @@ Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun l
 | Halaman | Isi | Komputasi |
 |---|---|---|
 | Pantau | Video hasil rekaman penuh, hitungan per arah, arus dan status ruas atau estimasi pendapatan, unduh CSV | Hitungan dibaca dari berkas; hanya rumus yang dihitung |
-| Coba berkas sendiri | Foto contoh, video contoh 30 detik, atau foto unggahan | Model bekerja langsung di server (CPU) |
+| Coba | Satu foto contoh dan satu video contoh 30 detik per kasus (tol, parkir) | Model bekerja langsung di server (CPU) |
 | Kinerja model | Sebelas eksperimen dan alasannya, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
 
 ## Cara kerja
