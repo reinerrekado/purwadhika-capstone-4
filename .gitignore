@@ -19,3 +19,5 @@ prompt-inisiasi.md
 
 # Sistem
 .DS_Store
+.claude/
+*.pt
