@@ -17,14 +17,17 @@ from vehicle.detect import CLASSES, MODEL_PATH, draw
 # Pengaturan tiap kasus. line: posisi counting line dari atas frame (0-1).
 # point: titik acuan bounding box yang harus melintasi garis (tengah untuk CCTV, bawah untuk gerbang).
 # ways: nama arah saat titik bergerak ke atas frame, lalu ke bawah frame.
+# zone: batas atas zona hitung (0-1). Bounding box di atas batas ini tidak digambar: di sana kendaraan masih sangat kecil
+# dan class-nya sering salah (truk berlabel bus). Deteksi, tracking, dan hitungan tidak berubah; garis hitung ada di dalam zona.
 SETTINGS = {
-    "ruas": {"line": 0.38, "point": "tengah", "ways": ("Arah Cimanggis", "Arah Cibitung"), "stride": 2},
-    "gpo": {"line": 0.64, "point": "bawah", "ways": ("Keluar", "Masuk"), "stride": 3},
+    "ruas": {"line": 0.38, "point": "tengah", "ways": ("Arah Cimanggis", "Arah Cibitung"), "stride": 2, "zone": 0.28},
+    "gpo": {"line": 0.64, "point": "bawah", "ways": ("Keluar", "Masuk"), "stride": 3, "zone": 0.0},
 }
 
 
-def run(path, case, conf=0.25, imgsz=640):
-    """Generator. Tiap frame yang diambil menghasilkan (frame bergambar, hitungan sejauh ini, detik video)."""
+def run(path, case, conf=0.25, imgsz=640, panel=True):
+    """Generator. Tiap frame yang diambil menghasilkan (frame bergambar, hitungan sejauh ini, detik video).
+    panel=False: hitungan tidak digambar di frame (halaman Coba sudah menampilkannya di atas video)."""
     s = SETTINGS[case]
     up, down = s["ways"]
     model = YOLO(MODEL_PATH)                 # model baru tiap video, supaya ID tracking mulai dari nol
@@ -54,19 +57,24 @@ def run(path, case, conf=0.25, imgsz=640):
                         counted[i] = way
                         counts[way][name] += 1
                 last_y[i] = y
-                boxes.append((name, c, int(x1), int(y1), int(x2), int(y2)))
-                labels.append(f"{name} ID {i}")
-            yield draw_frame(frame, boxes, labels, s["line"], counts), counts, n / fps
+                if y >= s["zone"]:                       # hanya kendaraan di dalam zona hitung yang digambar
+                    boxes.append((name, c, int(x1), int(y1), int(x2), int(y2)))
+                    labels.append(f"{name} ID {i}")
+            yield draw_frame(frame, boxes, labels, s["line"], counts if panel else None, s["zone"]), counts, n / fps
         n += 1
     cap.release()
 
 
-def draw_frame(frame, boxes, labels, line, counts):
-    """Bounding box dengan ID, counting line putih, dan hitungan per arah dan per class di pojok kiri atas."""
+def draw_frame(frame, boxes, labels, line, counts, zone=0.0):
+    """Bounding box dengan ID, counting line putih, dan (bila counts diberikan) hitungan per arah dan per class di pojok kiri atas."""
     out = draw(frame, boxes, labels)
     h, w = out.shape[:2]
     y = int(line * h)
     cv2.line(out, (0, y), (w, y), (255, 255, 255), max(3, w // 400))
+    if zone:                                             # batas zona hitung: garis tipis
+        cv2.line(out, (0, int(zone * h)), (w, int(zone * h)), (255, 255, 255), 1)
+    if counts is None:
+        return out
     lines = [f"{way}: {sum(c.values())}  (" + ", ".join(f"{n} {c[n]}" for n in CLASSES) + ")" for way, c in counts.items()]
     scale = max(w, h) / 1280
     size = [cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, 2)[0] for t in lines]

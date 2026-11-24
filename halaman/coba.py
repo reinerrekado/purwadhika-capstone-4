@@ -66,14 +66,15 @@ with work:
         key = SAMPLES[case]
         ways = video.SETTINGS[key]["ways"]
         st.caption(f"Video contoh 30 detik. Kendaraan dihitung saat titik {video.SETTINGS[key]['point']} bounding box-nya melintasi garis putih. "
-                   f"Frame sampling 1 dari {video.SETTINGS[key]['stride']}.")
+                   f"Frame sampling 1 dari {video.SETTINGS[key]['stride']}."
+                   + (" Kotak digambar mulai garis tipis (zona hitung): di atasnya kendaraan terlalu kecil dan class-nya sering salah." if video.SETTINGS[key]["zone"] else ""))
         if st.button(f"Jalankan video contoh {case.lower()}", type="primary"):
             progress = st.progress(0.0, text="Memulai")
             top = st.columns(2)
             metric_slots = [top[0].empty(), top[1].empty()]
             frame_slot = st.empty()
             start = shown = time.time()
-            for frame, counts, second in video.run(f"contoh/{key}_30s.mp4", key, conf, imgsz):
+            for frame, counts, second in video.run(f"contoh/{key}_30s.mp4", key, conf, imgsz, panel=False):
                 for slot, way in zip(metric_slots, ways):
                     with slot.container():   # total per arah, dan rinciannya per class, diperbarui tiap frame
                         st.metric(way, sum(counts[way].values()), border=True)

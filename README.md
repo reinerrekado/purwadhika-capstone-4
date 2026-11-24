@@ -52,7 +52,7 @@ training/              fase offline: penyiapan data, training, evaluasi, experim
 
 ## Batas
 
-1. Truk dan motor tidak dihitung; keduanya bukan class di dataset.
+1. Truk dan motor bukan class. Truk sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car; di bagian jauh frame truk sering berlabel bus, jadi video hanya menggambar kotak di zona hitung dan hitungan diambil di garis.
 2. Bus yang terlihat dari belakang sering terlewat.
 3. Hitungan video belum dibandingkan dengan hitungan manual; laporan arus adalah estimasi.
 4. Saat macet, kendaraan yang berhenti tidak melintasi garis, jadi arus terbaca rendah.

@@ -41,6 +41,7 @@ def field_test(model_path, folder, image_size=1280, confidence=0.25):
     for file_name, points in marks.items():
         found = model.predict(str(Path(folder) / file_name), imgsz=int(image_size), conf=float(confidence), verbose=False)[0]
         boxes = [(*box, model.names[int(kind)]) for box, kind in zip(found.boxes.xyxyn.tolist(), found.boxes.cls)]
+        boxes = [b for b in boxes if b[4] in ("bus", "car", "van")]  # truck (E13) tidak ada di kunci jawaban, jadi diabaikan
         for key, value in match(boxes, points).items():
             total[key] += value
     marked = total["benar"] + total["salah_jenis"] + total["terlewat"]

@@ -25,7 +25,8 @@ report = json.load(open(f"contoh/{source['case']}.json"))
 seconds, counts = report["seconds"], report["counts"]
 st.caption(f"{source['caption']} · {number(seconds)} detik · **rekaman, bukan siaran langsung**")
 settings = (f"Diproses di PC dengan vehicle/video.py: model {report['model']} · image size {report['imgsz']} · confidence threshold "
-            f"{number(report['conf'], 2)} · frame sampling 1 dari {report['stride']} · counting line di {report['line']:.0%} tinggi frame. "
+            f"{number(report['conf'], 2)} · frame sampling 1 dari {report['stride']} · counting line di {report['line']:.0%} tinggi frame"
+            f"{' · kotak digambar mulai garis tipis (zona hitung); di atasnya kendaraan terlalu kecil dan class-nya sering salah' if mode == 'Ruas jalan' else ''}. "
             "Belum dibandingkan dengan hitungan manual.")
 
 if mode == "GPO":
@@ -78,7 +79,7 @@ with side:
         rows.append({"Arah": way, **{k.capitalize(): v for k, v in counts[way].items()}, "Melintas": sum(counts[way].values()),
                      "Arus (kend/jam)": number(flow), "Arus setara (SMP/jam)": number(smp), "Derajat kejenuhan": number(dj, 2), "Status": status,
                      "_flow": flow, "_dj": dj})
-    st.caption("Garis hitam pada meter adalah batas 0,85. Derajat kejenuhan = arus setara ÷ kapasitas. Sumber: PKJI 2023. Truk tidak dihitung.")
+    st.caption("Garis hitam pada meter adalah batas 0,85. Derajat kejenuhan = arus setara ÷ kapasitas. Sumber: PKJI 2023. Truk bukan class; sebagian ikut terhitung sebagai car.")
 
 busiest = max(rows, key=lambda r: r["_flow"])
 kpi[0].metric("Kendaraan melintas", sum(r["Melintas"] for r in rows), border=True)

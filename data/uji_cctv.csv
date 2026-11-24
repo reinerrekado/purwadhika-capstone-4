@@ -5,3 +5,4 @@ V19 lawan V11,"Parkiran ruko, 246 detik",E11,640 lawan 1280,12 lawan 13 kendaraa
 V20 lawan V21,"Cawang, rekaman hari berbeda, 75 detik",E7 lawan E11,640,Bus terhitung sebagai bus: 0 dari 2 lawan 2 dari 2,"Temporal hold-out: kamera ini ikut melatih E11 (45 frame dari 22 November), uji memakai rekaman 23 November"
 V22,"Cawang, rekaman hari berbeda, 75 detik",E12,640,Bus sungguhan 2 dari 2; 1 truk boks ikut terhitung bus,Temporal hold-out untuk kamera Cawang
 V23-V26,"Cimanggis, rekaman 24 November pagi, 299 detik",E11 lawan E12,640,Van benar dari 15: 10 lawan 13; salah sebut van: 10 lawan 4. Bus 1 dari 1 di keduanya,Temporal hold-out: E12 dilatih 30 frame Cimanggis 22 November. Van dinilai buta oleh Reiner
+V27-V29,Cimanggis 24 November dan Cawang 23 November,E13 (class truck),640,"Cimanggis: van benar 2 dari 15, bus terhitung 3 (2 salah), 97 kendaraan terhitung truck. Cawang: bus 3",Uji syarat E13; ditolak

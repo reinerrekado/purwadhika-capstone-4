@@ -11,3 +11,4 @@ E9_n_masked_default_1280,yolo26n.pt,dataset_masked,default,30,0.8761,0.6854,0.83
 E10_s_masked_default,yolo26s.pt,dataset_masked,default,30,0.8675,0.6919,0.8343,0.8257,0.9382,0.8233,0.8409,39.1
 E11_n_plus_default,yolo26n.pt,dataset_plus,default,30,0.871,0.6993,0.8446,0.8225,0.9088,0.8418,0.8625,45.1
 E12_n_plus_cimanggis,yolo26n.pt,dataset_cimanggis,default,30,0.8806,0.6943,0.8569,0.7993,0.9293,0.8328,0.8797,51.0
+E13_n_truck,yolo26n.pt,dataset_e13,default,30,0.8738,0.6821,0.8336,0.7869,0.909,0.8327,0.8797,54.0

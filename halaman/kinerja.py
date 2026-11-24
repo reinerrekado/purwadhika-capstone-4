@@ -101,7 +101,7 @@ with st.container(key="ubin_cctv"):
 with st.container(key="ubin_batas"):
     st.markdown("**Batas model**")
     st.markdown("""
-1. **Truk dan motor tidak dihitung.** Keduanya bukan class di dataset.
+1. **Truk dan motor bukan class.** Motor tidak terdeteksi. Truk sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car: perkiraan 31 dari 224 kendaraan terhitung di rekaman Cimanggis 24 November (dicocokkan dengan E13, bukan kunci jawaban). Di bagian jauh frame, truk sering berlabel bus (46 dari 49 kendaraan yang pernah berlabel bus adalah truk); karena itu video hanya menggambar kotak di zona hitung, dan hitungan diambil di garis.
 2. **Bus yang terlihat dari belakang sering terlewat.** Di video Cimanggis 22 November, E11 menghitung 1 dari 3 bus. E12 dilatih untuk itu, tetapi perbaikannya belum terbukti: rekaman uji 24 November tidak memuat bus yang menjauh.
 3. **Hitungan video belum dibandingkan dengan hitungan manual.** Laporan arus adalah estimasi.
 4. **Saat macet, hitungan tidak bisa dipercaya.** Kendaraan yang berhenti tidak melintasi garis.
