@@ -13,7 +13,7 @@ Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun l
 |---|---|---|
 | Pantau | Video hasil rekaman penuh, hitungan per arah, arus dan status ruas atau estimasi pendapatan, unduh CSV | Hitungan dibaca dari berkas; hanya rumus yang dihitung |
 | Coba | Satu foto contoh dan satu video contoh 30 detik per kasus (tol, parkir) | Model bekerja langsung di server (CPU) |
-| Kinerja model | Dua belas eksperimen dan alasannya, domain adaptation, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
+| Kinerja model | Tiga belas eksperimen dan alasannya, domain adaptation, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
 
 ## Cara kerja
 
@@ -48,13 +48,13 @@ training/              fase offline: penyiapan data, training, evaluasi, experim
 - **Domain adaptation:** frame dari kamera tujuan dilabeli secara human-in-the-loop (label awal dari model, diperiksa dan dibetulkan manusia), lalu ikut dilatih: 75 frame Cawang dan Cikupa (E11), ditambah 30 frame Cimanggis (E12). Diuji dengan temporal hold-out: kamera sama, rekaman hari berbeda. Di Cimanggis 24 November, E12 benar untuk 13 dari 15 van (E11: 10) dengan 4 salah sebut van (E11: 10); bus seri.
 - **Test set (220 image):** mAP50 0,881, mAP50-95 0,694.
 - **Penyiapan data:** data leakage antarsplit dibuang, label polygon diubah menjadi bounding box, kendaraan tanpa label di train set ditutup (masking).
-- Dua belas eksperimen dibandingkan (ukuran model, augmentation, masking, RT-DETR, image size, data tambahan). Alasan tiap langkah ada di halaman Kinerja model dan di `training/experiments.csv`.
+- Tiga belas eksperimen dibandingkan (ukuran model, augmentation, masking, RT-DETR, image size, data tambahan, class truck). Alasan tiap langkah ada di halaman Kinerja model dan di `training/experiments.csv`.
 
 ## Batas
 
 1. Truk dan motor bukan class. Truk sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car; di bagian jauh frame truk sering berlabel bus, jadi video hanya menggambar kotak di zona hitung dan hitungan diambil di garis.
 2. Bus yang terlihat dari belakang sering terlewat.
-3. Hitungan video belum dibandingkan dengan hitungan manual; laporan arus adalah estimasi.
+3. Hitungan video lebih rendah dari jumlah kendaraan yang lewat: di satu potongan 60 detik yang dihitung manual lewat 54 kendaraan (35 kendaraan class, 19 truk termasuk pikap dan truk boks) dan model menghitung 38, sekitar 70%. Arus dan derajat kejenuhan karena itu lebih rendah dari keadaan sebenarnya. Satu potongan dan satu penghitung: temuan awal, bukan angka akurasi.
 4. Saat macet, kendaraan yang berhenti tidak melintasi garis, jadi arus terbaca rendah.
 5. Di foto jalan padat, model menemukan sekitar 4 dari 10 kendaraan (field test, uji di luar domain).
 6. Van dan car masih tertukar: di Cimanggis 24 November 2 dari 15 van terbaca car dan 4 kendaraan bukan van disebut van; di parkiran Nissan Serena (van) terhitung car.

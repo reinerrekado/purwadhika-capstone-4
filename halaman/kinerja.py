@@ -103,7 +103,7 @@ with st.container(key="ubin_batas"):
     st.markdown("""
 1. **Truk dan motor bukan class.** Motor tidak terdeteksi. Truk sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car: perkiraan 31 dari 224 kendaraan terhitung di rekaman Cimanggis 24 November (dicocokkan dengan E13, bukan kunci jawaban). Di bagian jauh frame, truk sering berlabel bus (46 dari 49 kendaraan yang pernah berlabel bus adalah truk); karena itu video hanya menggambar kotak di zona hitung, dan hitungan diambil di garis.
 2. **Bus yang terlihat dari belakang sering terlewat.** Di video Cimanggis 22 November, E11 menghitung 1 dari 3 bus. E12 dilatih untuk itu, tetapi perbaikannya belum terbukti: rekaman uji 24 November tidak memuat bus yang menjauh.
-3. **Hitungan video belum dibandingkan dengan hitungan manual.** Laporan arus adalah estimasi.
+3. **Hitungan video lebih rendah dari jumlah kendaraan yang lewat.** Di satu potongan 60 detik yang dihitung manual (Cimanggis 24 November), lewat 54 kendaraan: 35 kendaraan class dan 19 truk (termasuk pikap dan truk boks). Model menghitung 38, sekitar 70%. Arus dan derajat kejenuhan di halaman Pantau karena itu lebih rendah dari keadaan sebenarnya. Satu potongan dan satu penghitung: temuan awal, bukan angka akurasi.
 4. **Saat macet, hitungan tidak bisa dipercaya.** Kendaraan yang berhenti tidak melintasi garis.
 5. **Di foto jalan padat, model menemukan sekitar 4 dari 10 kendaraan** (field test, uji di luar domain).
 6. **Van dan car masih tertukar.** Di Cimanggis 24 November, 2 dari 15 van terbaca car dan 4 kendaraan bukan van disebut van. Di parkiran, Nissan Serena (van menurut aturan label kami) terhitung car.

@@ -66,13 +66,15 @@ def run(path, case, conf=0.25, imgsz=640, panel=True):
 
 
 def draw_frame(frame, boxes, labels, line, counts, zone=0.0):
-    """Bounding box dengan ID, counting line putih, dan (bila counts diberikan) hitungan per arah dan per class di pojok kiri atas."""
+    """Bounding box dengan ID, counting line putih bertulisan, dan (bila counts diberikan) hitungan per arah dan per class di pojok kiri atas."""
     out = draw(frame, boxes, labels)
     h, w = out.shape[:2]
     y = int(line * h)
     cv2.line(out, (0, y), (w, y), (255, 255, 255), max(3, w // 400))
+    tag(out, "counting line: kendaraan dihitung di sini" if w > h else "counting line", y)   # video tegak sempit: tulisan pendek
     if zone:                                             # batas zona hitung: garis tipis
         cv2.line(out, (0, int(zone * h)), (w, int(zone * h)), (255, 255, 255), 1)
+        tag(out, "zona hitung: di atas garis ini kotak tidak digambar", int(zone * h), left=True)
     if counts is None:
         return out
     lines = [f"{way}: {sum(c.values())}  (" + ", ".join(f"{n} {c[n]}" for n in CLASSES) + ")" for way, c in counts.items()]
@@ -83,6 +85,16 @@ def draw_frame(frame, boxes, labels, line, counts, zone=0.0):
     for n, t in enumerate(lines):
         cv2.putText(out, t, (int(16 * scale), step * (n + 1)), cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, (51, 26, 16), 2, cv2.LINE_AA)
     return out
+
+
+def tag(out, text, y, left=False):
+    """Tulisan kecil di ujung kanan (atau kiri) sebuah garis, supaya jelas garis itu apa."""
+    scale = max(out.shape[:2]) / 1280 * 0.6
+    (text_w, text_h), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
+    pad = text_h // 2
+    x = 0 if left else out.shape[1] - text_w - 2 * pad
+    cv2.rectangle(out, (x, y - text_h - 2 * pad), (x + text_w + 2 * pad, y), (255, 255, 255), -1)
+    cv2.putText(out, text, (x + pad, y - pad), cv2.FONT_HERSHEY_SIMPLEX, scale, (51, 26, 16), 1, cv2.LINE_AA)
 
 
 if __name__ == "__main__":

@@ -26,8 +26,9 @@ seconds, counts = report["seconds"], report["counts"]
 st.caption(f"{source['caption']} · {number(seconds)} detik · **rekaman, bukan siaran langsung**")
 settings = (f"Diproses di PC dengan vehicle/video.py: model {report['model']} · image size {report['imgsz']} · confidence threshold "
             f"{number(report['conf'], 2)} · frame sampling 1 dari {report['stride']} · counting line di {report['line']:.0%} tinggi frame"
-            f"{' · kotak digambar mulai garis tipis (zona hitung); di atasnya kendaraan terlalu kecil dan class-nya sering salah' if mode == 'Ruas jalan' else ''}. "
-            "Belum dibandingkan dengan hitungan manual.")
+            f"{' · di atas garis tipis (zona hitung) kotak tidak digambar, karena di sana kendaraan terlalu kecil dan class-nya sering salah' if mode == 'Ruas jalan' else ''}. "
+            + ("Di potongan 60 detik yang dihitung manual, model menghitung 38 dari 54 kendaraan yang lewat; 19 di antaranya truk, yang bukan class."
+               if mode == "Ruas jalan" else "Belum dibandingkan dengan hitungan manual."))
 
 if mode == "GPO":
     entered = counts["Masuk"]

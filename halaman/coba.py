@@ -67,7 +67,7 @@ with work:
         ways = video.SETTINGS[key]["ways"]
         st.caption(f"Video contoh 30 detik. Kendaraan dihitung saat titik {video.SETTINGS[key]['point']} bounding box-nya melintasi garis putih. "
                    f"Frame sampling 1 dari {video.SETTINGS[key]['stride']}."
-                   + (" Kotak digambar mulai garis tipis (zona hitung): di atasnya kendaraan terlalu kecil dan class-nya sering salah." if video.SETTINGS[key]["zone"] else ""))
+                   + (" Di atas garis tipis (zona hitung) kotak tidak digambar: di sana kendaraan terlalu kecil dan class-nya sering salah." if video.SETTINGS[key]["zone"] else ""))
         if st.button(f"Jalankan video contoh {case.lower()}", type="primary"):
             progress = st.progress(0.0, text="Memulai")
             top = st.columns(2)
