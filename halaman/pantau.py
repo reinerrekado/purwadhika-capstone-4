@@ -11,7 +11,7 @@ from vehicle import analysis
 from vehicle.ui import direction_card, number, rupiah, table
 
 SOURCES = {
-    "Ruas jalan": {"case": "ruas", "caption": "CCTV Cimanggis-Cibitung KM 54 · rekaman 22 November 2026, 17.08 WIB"},
+    "Ruas jalan": {"case": "ruas", "caption": "CCTV Cimanggis-Cibitung KM 54 · rekaman 24 November 2026, 10.17 WIB"},
     "GPO": {"case": "gpo", "caption": "Gerbang parkir ruko · rekaman HP 22 November 2026, 11.12 WIB"},
 }
 

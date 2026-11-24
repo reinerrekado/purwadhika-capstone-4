@@ -1,5 +1,7 @@
 Uji,Kamera,Model,Image size,Hasil,Catatan
-V10 lawan V9,"Cimanggis, 60 detik pertama","E7 lawan E11",1280,"E7: 0 track bus, bus dan 2 truk terhitung car. E11: bus dikenali (4 track), 0 truk terhitung car","Kamera tidak ikut melatih model"
-V17 lawan V18,"Cimanggis, 165 detik",E11,"640 lawan 1280","Terhitung 168 lawan 166. Bus sungguhan terhitung sebagai bus: 1 dari 3 lawan 0 dari 3","Bus besar dekat garis hilang pada image size 1280. Dua bus yang terlihat dari belakang terlewat di keduanya"
-V19 lawan V11,"Parkiran ruko, 246 detik",E11,"640 lawan 1280","12 lawan 13 kendaraan","Pada 640, dua mobil keluar yang tertutup sebagian terlewat"
-V20 lawan V21,"Cawang, rekaman hari berbeda, 75 detik","E7 lawan E11",640,"Bus terhitung sebagai bus: 0 dari 2 lawan 2 dari 2","Kamera ini ikut melatih E11 (45 frame dari hari sebelumnya), jadi hasilnya lebih bagus dari kamera baru"
+V10 lawan V9,"Cimanggis, 60 detik pertama",E7 lawan E11,1280,"E7: 0 track bus, bus dan 2 truk terhitung car. E11: bus dikenali (4 track), 0 truk terhitung car",Kamera tidak ikut melatih model
+V17 lawan V18,"Cimanggis, 165 detik",E11,640 lawan 1280,Terhitung 168 lawan 166. Bus sungguhan terhitung sebagai bus: 1 dari 3 lawan 0 dari 3,Bus besar dekat garis hilang pada image size 1280. Dua bus yang terlihat dari belakang terlewat di keduanya
+V19 lawan V11,"Parkiran ruko, 246 detik",E11,640 lawan 1280,12 lawan 13 kendaraan,"Pada 640, dua mobil keluar yang tertutup sebagian terlewat"
+V20 lawan V21,"Cawang, rekaman hari berbeda, 75 detik",E7 lawan E11,640,Bus terhitung sebagai bus: 0 dari 2 lawan 2 dari 2,"Temporal hold-out: kamera ini ikut melatih E11 (45 frame dari 22 November), uji memakai rekaman 23 November"
+V22,"Cawang, rekaman hari berbeda, 75 detik",E12,640,Bus sungguhan 2 dari 2; 1 truk boks ikut terhitung bus,Temporal hold-out untuk kamera Cawang
+V23-V26,"Cimanggis, rekaman 24 November pagi, 299 detik",E11 lawan E12,640,Van benar dari 15: 10 lawan 13; salah sebut van: 10 lawan 4. Bus 1 dari 1 di keduanya,Temporal hold-out: E12 dilatih 30 frame Cimanggis 22 November. Van dinilai buta oleh Reiner

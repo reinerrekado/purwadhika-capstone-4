@@ -39,26 +39,30 @@ st.title("Coba")
 st.caption("Di halaman ini model bekerja langsung di server Streamlit, tanpa GPU. Foto: satu inference. Video contoh: inference dan tracking tiap frame yang diambil.")
 
 settings, work = st.columns([1, 3])
+with work:
+    source = st.pills("Sumber", ["Foto contoh", "Video contoh"], default="Foto contoh", label_visibility="collapsed") or "Foto contoh"
+    case = st.pills("Kasus", list(SAMPLES), default="Tol", key=f"kasus_{source}") or "Tol"
+
 with settings, st.container(key="ubin_pengaturan"):
     st.markdown("**Pengaturan**")
     conf = st.slider("Confidence threshold", 0.05, 0.90, 0.25, 0.05, help="Bounding box dengan confidence di bawah angka ini dibuang.")
-    imgsz = st.pills("Image size", [640, 1280], default=640) or 640
-    st.caption("640: lebih cepat, lebih baik untuk kendaraan besar. 1280: untuk kendaraan kecil atau jauh.")
+    # Bawaan image size: foto parkir 1280 (mobil tertutup sebagian ikut ditemukan); foto tol dan semua video 640
+    # (di 1280 bus besar yang dekat bisa hilang; video 640 juga lebih cepat untuk ratusan frame)
+    default_size = 1280 if (source, case) == ("Foto contoh", "Parkir") else 640
+    imgsz = st.pills("Image size", [640, 1280], default=default_size, key=f"imgsz_{source}_{case}") or default_size
+    st.caption("640: lebih cepat, lebih baik untuk kendaraan besar. 1280: untuk kendaraan kecil, jauh, atau tertutup sebagian. "
+               "Bawaan: foto parkir 1280, foto tol dan video 640.")
 
 with work:
-    source = st.pills("Sumber", ["Foto contoh", "Video contoh"], default="Foto contoh", label_visibility="collapsed") or "Foto contoh"
-
     if source == "Foto contoh":
-        case = st.pills("Kasus", list(SAMPLES), default="Tol", key="foto_kasus") or "Tol"
         image = cv2.imread(f"contoh/{SAMPLES[case]}.jpg")
         boxes = detect.detect(get_model(), image, conf, imgsz)
         show_counts(detect.count(boxes))
         with st.container(key="ubin_foto"):
             st.image(detect.draw(image, boxes), channels="BGR", output_format="JPEG")
-            st.caption(f"Foto contoh {case.lower()} · model E11 · image size {imgsz} · confidence threshold {number(conf, 2)}")
+            st.caption(f"Foto contoh {case.lower()} · model E12 · image size {imgsz} · confidence threshold {number(conf, 2)}")
 
     else:
-        case = st.pills("Kasus", list(SAMPLES), default="Tol", key="video_kasus") or "Tol"
         key = SAMPLES[case]
         ways = video.SETTINGS[key]["ways"]
         st.caption(f"Video contoh 30 detik. Kendaraan dihitung saat titik {video.SETTINGS[key]['point']} bounding box-nya melintasi garis putih. "
@@ -71,7 +75,9 @@ with work:
             start = shown = time.time()
             for frame, counts, second in video.run(f"contoh/{key}_30s.mp4", key, conf, imgsz):
                 for slot, way in zip(metric_slots, ways):
-                    slot.metric(way, sum(counts[way].values()), border=True)
+                    with slot.container():   # total per arah, dan rinciannya per class, diperbarui tiap frame
+                        st.metric(way, sum(counts[way].values()), border=True)
+                        st.caption(" · ".join(f"{name} {counts[way][name]}" for name in detect.CLASSES))
                 # Frame dikirim ke browser paling sering dua kali per detik. Kalau lebih sering, browser
                 # belum selesai memuat satu frame saat frame berikutnya datang, dan gambar tidak pernah muncul.
                 if time.time() - shown >= 0.5:

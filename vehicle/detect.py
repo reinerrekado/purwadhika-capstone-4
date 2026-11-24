@@ -4,7 +4,7 @@ from collections import Counter
 import cv2
 from ultralytics import YOLO
 
-MODEL_PATH = "models/best.pt"           # model E11 (YOLO26n)
+MODEL_PATH = "models/best.pt"           # model E12 (YOLO26n)
 CLASSES = ["car", "van", "bus"]         # urutan selalu car, van, bus
 
 # Warna bounding box dalam urutan OpenCV (biru, hijau, merah), dari token design system

@@ -16,5 +16,5 @@ page = st.navigation([
     st.Page("halaman/coba.py", title="Coba", icon=":material/play_circle:", url_path="coba"),
     st.Page("halaman/kinerja.py", title="Kinerja model", icon=":material/monitoring:", url_path="kinerja"),
 ])
-st.sidebar.caption("Model E11 · YOLO26n\n\nMenghitung car, van, dan bus. Truk dan motor tidak dihitung.")
+st.sidebar.caption("Model E12 · YOLO26n\n\nMenghitung car, van, dan bus. Truk dan motor tidak dihitung.")
 page.run()

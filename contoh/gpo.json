@@ -13,11 +13,11 @@
    "bus": 0
   }
  },
- "model": "E11",
+ "model": "E12",
  "imgsz": 640,
  "conf": 0.25,
  "stride": 3,
  "line": 0.64,
  "point": "bawah",
- "process_seconds": 200
+ "process_seconds": 195
 }

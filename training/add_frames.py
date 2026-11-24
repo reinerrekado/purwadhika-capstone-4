@@ -1,10 +1,12 @@
 """Mengubah frame CCTV yang dilabeli sendiri menjadi data latih tambahan.
 
 Masalah: dataset hampir tidak punya contoh bus dan van dari sudut CCTV, sehingga model menyebutnya car.
-Solusi: frame dari dua kamera (Cawang dan Cikupa) dilabeli sendiri lalu ditambahkan ke data latih.
-Kamera lain (Cimanggis, parkiran) tidak dipakai melatih, supaya tetap menjadi uji yang belum pernah dilihat model.
+Solusi: frame dari kamera tujuan dilabeli sendiri (human-in-the-loop) lalu ditambahkan ke data latih (domain adaptation).
+E11: Cawang dan Cikupa (22 November). E12: ditambah Cimanggis (22 November); uji memakai rekaman Cimanggis hari lain.
+Parkiran tidak dipakai melatih, supaya tetap menjadi kamera yang belum pernah dilihat model.
 
-Cara pakai:  python add_frames.py <label_tambahan.json> <folder_frame> <folder_keluaran>
+Cara pakai:  python add_frames.py <label.json> <folder_frame> <folder_keluaran> [kamera,kamera]
+Contoh E12:  python add_frames.py label_reiner_cimanggis_24nov.json frames dataset_cimanggis/train cimanggis
 """
 import json
 import sys
@@ -15,7 +17,7 @@ from ultralytics import YOLO
 
 from mask_unlabeled import CAR_AND_BUS, GRAY, covered_by, is_unlabeled
 
-TRAIN_CAMERAS = ("cawang", "cikupa")
+TRAIN_CAMERAS = ("cawang", "cikupa")   # bawaan E11; E12 memberi "cimanggis" lewat argumen keempat
 CLASS_NUMBER = {"bus": 0, "car": 1, "van": 2}  # "truk" tidak punya nomor: sengaja tidak dilabeli
 REPEAT = 3  # tiap gambar disalin 3 kali, supaya tidak tenggelam di antara 8.483 gambar lama
 
@@ -53,11 +55,12 @@ if __name__ == "__main__":
     answers, frames, target = json.load(open(sys.argv[1])), Path(sys.argv[2]), Path(sys.argv[3])
     (target / "images").mkdir(parents=True)
     (target / "labels").mkdir()
+    cameras = tuple(sys.argv[4].split(",")) if len(sys.argv) > 4 else TRAIN_CAMERAS
     detector = YOLO(str(Path(__file__).parent / "yolo26m.pt"))  # hanya untuk mencari kendaraan tanpa kotak
 
     count = dict.fromkeys(["frame", "gambar", "bus", "car", "van", "ditutup"], 0)
     for name in sorted(answers["done"]):  # hanya frame yang sudah diperiksa manusia
-        if not name.startswith(TRAIN_CAMERAS):
+        if not name.startswith(cameras):
             continue
         image = cv2.imread(str(frames / name))
         height, width = image.shape[:2]

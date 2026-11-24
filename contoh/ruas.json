@@ -1,23 +1,23 @@
 {
  "case": "ruas",
- "seconds": 165.4,
+ "seconds": 198.3,
  "counts": {
   "Arah Cimanggis": {
-   "car": 59,
-   "van": 1,
+   "car": 62,
+   "van": 2,
    "bus": 0
   },
   "Arah Cibitung": {
-   "car": 104,
-   "van": 3,
+   "car": 69,
+   "van": 9,
    "bus": 1
   }
  },
- "model": "E11",
+ "model": "E12",
  "imgsz": 640,
  "conf": 0.25,
  "stride": 2,
  "line": 0.38,
  "point": "tengah",
- "process_seconds": 150
+ "process_seconds": 188
 }

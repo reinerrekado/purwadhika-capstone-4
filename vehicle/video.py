@@ -43,16 +43,16 @@ def run(path, case, conf=0.25, imgsz=640):
             boxes, labels = [], []
             ids = result.boxes.id.int().tolist() if result.boxes.id is not None else []
             for (x1, y1, x2, y2), k, c, i in zip(result.boxes.xyxy.tolist(), result.boxes.cls.int().tolist(), result.boxes.conf.tolist(), ids):
+                # Class yang dihitung = class pada frame saat melintasi garis. Majority vote (class terbanyak selama dilacak)
+                # pernah dicoba dan tidak dipakai: van yang jauh sering terbaca car, jadi kebanyakan van ikut menjadi car.
                 name = model.names[k]
                 y = (y2 if s["point"] == "bawah" else (y1 + y2) / 2) / height
                 # Line crossing: ID dihitung satu kali, saat titiknya pindah ke sisi garis yang lain
                 if i in last_y and i not in counted:
-                    if last_y[i] < s["line"] <= y:
-                        counted[i] = down
-                    elif last_y[i] > s["line"] >= y:
-                        counted[i] = up
-                    if i in counted:
-                        counts[counted[i]][name] += 1
+                    way = down if last_y[i] < s["line"] <= y else up if last_y[i] > s["line"] >= y else None
+                    if way:
+                        counted[i] = way
+                        counts[way][name] += 1
                 last_y[i] = y
                 boxes.append((name, c, int(x1), int(y1), int(x2), int(y2)))
                 labels.append(f"{name} ID {i}")
@@ -62,16 +62,18 @@ def run(path, case, conf=0.25, imgsz=640):
 
 
 def draw_frame(frame, boxes, labels, line, counts):
-    """Bounding box dengan ID, counting line putih, dan hitungan per arah di pojok kiri atas."""
+    """Bounding box dengan ID, counting line putih, dan hitungan per arah dan per class di pojok kiri atas."""
     out = draw(frame, boxes, labels)
     h, w = out.shape[:2]
     y = int(line * h)
     cv2.line(out, (0, y), (w, y), (255, 255, 255), max(3, w // 400))
-    text = "   ".join(f"{way}: {sum(c.values())}" for way, c in counts.items())
-    scale = w / 1280
-    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * scale, 2)
-    cv2.rectangle(out, (0, 0), (tw + int(32 * scale), th + int(28 * scale)), (255, 255, 255), -1)
-    cv2.putText(out, text, (int(16 * scale), th + int(14 * scale)), cv2.FONT_HERSHEY_SIMPLEX, 0.8 * scale, (51, 26, 16), 2, cv2.LINE_AA)
+    lines = [f"{way}: {sum(c.values())}  (" + ", ".join(f"{n} {c[n]}" for n in CLASSES) + ")" for way, c in counts.items()]
+    scale = max(w, h) / 1280
+    size = [cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, 2)[0] for t in lines]
+    step = size[0][1] + int(14 * scale)
+    cv2.rectangle(out, (0, 0), (max(s[0] for s in size) + int(32 * scale), step * len(lines) + int(14 * scale)), (255, 255, 255), -1)
+    for n, t in enumerate(lines):
+        cv2.putText(out, t, (int(16 * scale), step * (n + 1)), cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, (51, 26, 16), 2, cv2.LINE_AA)
     return out
 
 
@@ -93,7 +95,8 @@ if __name__ == "__main__":
         writer.write(frame)
     writer.release()
     s = SETTINGS[case]
-    report = {"case": case, "seconds": round(total_frames / fps, 1), "counts": counts, "model": "E11", "imgsz": 640, "conf": 0.25,
-              "stride": s["stride"], "line": s["line"], "point": s["point"], "process_seconds": round(time.time() - start)}
+    report = {"case": case, "seconds": round(total_frames / fps, 1), "counts": counts, "model": "E12", "imgsz": 640, "conf": 0.25,
+              "stride": s["stride"], "line": s["line"], "point": s["point"],
+              "process_seconds": round(time.time() - start)}
     json.dump(report, open(json_out, "w"), indent=1, ensure_ascii=False)
     print(json.dumps(report, ensure_ascii=False))

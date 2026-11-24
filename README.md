@@ -2,6 +2,8 @@
 
 Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun laporannya. Capstone Module 4, Purwadhika: object detection dengan YOLO dan aplikasi Streamlit.
 
+**Aplikasi:** https://purwadhika-capstone-4.streamlit.app/
+
 - **Mode Ruas jalan** (petugas ruang pantau tol): berapa kendaraan lewat tiap arah, dan apakah ruas masih baik?
 - **Mode GPO** (Gerbang Parkir Otomatis): berapa kendaraan masuk, dan berapa estimasi pendapatannya?
 
@@ -11,12 +13,12 @@ Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun l
 |---|---|---|
 | Pantau | Video hasil rekaman penuh, hitungan per arah, arus dan status ruas atau estimasi pendapatan, unduh CSV | Hitungan dibaca dari berkas; hanya rumus yang dihitung |
 | Coba | Satu foto contoh dan satu video contoh 30 detik per kasus (tol, parkir) | Model bekerja langsung di server (CPU) |
-| Kinerja model | Sebelas eksperimen dan alasannya, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
+| Kinerja model | Dua belas eksperimen dan alasannya, domain adaptation, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
 
 ## Cara kerja
 
 1. **Foto:** satu inference, lalu bounding box dihitung per class.
-2. **Video:** inference tiap frame yang diambil (frame sampling), **tracking** (ByteTrack) memberi tiap kendaraan ID yang tetap, lalu **line crossing**: tiap ID dihitung satu kali saat titik acuan bounding box-nya melintasi counting line. Arah gerak menentukan arahnya.
+2. **Video:** inference tiap frame yang diambil (frame sampling), **tracking** (ByteTrack) memberi tiap kendaraan ID yang tetap, lalu **line crossing**: tiap ID dihitung satu kali saat titik acuan bounding box-nya melintasi counting line. Arah gerak menentukan arahnya. Class yang dihitung adalah class pada frame saat kendaraan melintasi garis (majority vote pernah dicoba dan tidak dipakai; alasannya di halaman Kinerja model).
 3. **Analisis:**
    - Ruas jalan: arus = hitungan ÷ durasi × 3.600; arus setara = car × 1,0 + van × 1,0 + bus × 1,3 (SMP/jam); derajat kejenuhan = arus setara ÷ (jumlah lajur × kapasitas per lajur); di atas 0,85 berarti perlu penanganan. Sumber: Pedoman Kapasitas Jalan Indonesia (PKJI) 2023.
    - GPO: estimasi pendapatan = jumlah masuk tiap class × tarif. Tarif bawaan adalah contoh tarif flat masuk kawasan dan bisa diubah.
@@ -33,7 +35,7 @@ vehicle/
   video.py             tracking, line crossing, video hasil
   analysis.py          arus, derajat kejenuhan, estimasi pendapatan
   ui.py                format angka, tabel, kartu arah
-models/best.pt         model terpilih E11 (YOLO26n)
+models/best.pt         model terpilih E12 (YOLO26n)
 contoh/                video dan foto contoh, hitungan rekaman penuh
 data/                  angka untuk halaman Kinerja model
 aset/                  logo dan gaya tampilan
@@ -42,10 +44,11 @@ training/              fase offline: penyiapan data, training, evaluasi, experim
 
 ## Model
 
-- **YOLO26n** (Ultralytics), fine-tuning 30 epoch pada dataset Vehicle (Roboflow Universe, CC BY 4.0; 9.725 image; class bus, car, van) ditambah 75 frame CCTV yang dilabeli sendiri.
-- **Test set (220 image):** mAP50 0,871, mAP50-95 0,699.
+- **YOLO26n** (Ultralytics), fine-tuning 30 epoch pada dataset Purwadhika (dataset Vehicle dari Roboflow Universe, CC BY 4.0; 9.725 image; class bus, car, van) ditambah 105 frame CCTV yang dilabeli sendiri (E12).
+- **Domain adaptation:** frame dari kamera tujuan dilabeli secara human-in-the-loop (label awal dari model, diperiksa dan dibetulkan manusia), lalu ikut dilatih: 75 frame Cawang dan Cikupa (E11), ditambah 30 frame Cimanggis (E12). Diuji dengan temporal hold-out: kamera sama, rekaman hari berbeda. Di Cimanggis 24 November, E12 benar untuk 13 dari 15 van (E11: 10) dengan 4 salah sebut van (E11: 10); bus seri.
+- **Test set (220 image):** mAP50 0,881, mAP50-95 0,694.
 - **Penyiapan data:** data leakage antarsplit dibuang, label polygon diubah menjadi bounding box, kendaraan tanpa label di train set ditutup (masking).
-- Sebelas eksperimen dibandingkan (ukuran model, augmentation, masking, RT-DETR, image size, data tambahan). Alasan tiap langkah ada di halaman Kinerja model dan di `training/experiments.csv`.
+- Dua belas eksperimen dibandingkan (ukuran model, augmentation, masking, RT-DETR, image size, data tambahan). Alasan tiap langkah ada di halaman Kinerja model dan di `training/experiments.csv`.
 
 ## Batas
 
@@ -53,7 +56,9 @@ training/              fase offline: penyiapan data, training, evaluasi, experim
 2. Bus yang terlihat dari belakang sering terlewat.
 3. Hitungan video belum dibandingkan dengan hitungan manual; laporan arus adalah estimasi.
 4. Saat macet, kendaraan yang berhenti tidak melintasi garis, jadi arus terbaca rendah.
-5. Di foto jalan padat, model menemukan kurang dari separuh kendaraan (field test 40,9%).
+5. Di foto jalan padat, model menemukan sekitar 4 dari 10 kendaraan (field test, uji di luar domain).
+6. Van dan car masih tertukar: di Cimanggis 24 November 2 dari 15 van terbaca car dan 4 kendaraan bukan van disebut van; di parkiran Nissan Serena (van) terhitung car.
+7. Bus: E12 dipilih walaupun untuk bus hanya seri dengan E11 (1 dari 1 di Cimanggis; di Cawang E12 sekali menyebut truk boks sebagai bus), padahal aturan memilih meminta bus juga lebih tepat.
 
 ## Menjalankan
 
