@@ -1,18 +1,73 @@
-"""Video: tracking dan line crossing, frame demi frame.
+"""Lalins, bagian model: semua yang dikerjakan model, dari satu foto sampai angka laporan.
+
+Isi berkas ini, berurutan:
+1. Foto     : load model, inference, hitung per class, gambar bounding box.
+2. Video    : tracking dan line crossing frame demi frame, dengan model kedua untuk non class.
+3. Analisis : arus dan derajat kejenuhan (mode Ruas jalan), estimasi pendapatan (mode GPO).
 
 Dipakai di dua tempat dengan kode yang sama:
-1. Aplikasi (halaman Coba): video contoh 30 detik dijalankan langsung di CPU server.
-2. PC ber-GPU, sebelum aplikasi dipakai: rekaman penuh diproses menjadi video hasil dan hitungan untuk halaman Pantau.
-   python -m vehicle.video <video> <keluaran.mp4> <keluaran.json> <ruas|gpo>
+- app.py (aplikasi Streamlit) mengimpor berkas ini.
+- PC ber-GPU, sebelum aplikasi dipakai: rekaman penuh diproses menjadi video hasil dan hitungan untuk halaman Pantau.
+  python main.py <video> <keluaran.mp4> <keluaran.json> <ruas|gpo>
 """
 import json
 import sys
 import time
+from collections import Counter
 
 import cv2
 from ultralytics import YOLO
 
-from vehicle.detect import CLASSES, MODEL_PATH, NON_CLASS, draw
+# ====================================================================================================
+# 1. FOTO: deteksi kendaraan pada satu gambar
+# ====================================================================================================
+
+MODEL_PATH = "models/best.pt"           # model E12 (YOLO26n)
+CLASSES = ["car", "van", "bus"]         # urutan selalu car, van, bus
+NON_CLASS = "non class"                 # kendaraan yang bukan class E12 (truk, pikap, truk boks), dari model COCO di video
+
+# Warna bounding box dalam urutan OpenCV (biru, hijau, merah), dari token design system
+COLORS = {"car": (214, 87, 21), "van": (154, 50, 168), "bus": (34, 164, 224), NON_CLASS: (255, 255, 255)}
+TEXT_ON = {"car": (255, 255, 255), "van": (255, 255, 255), "bus": (18, 25, 28), NON_CLASS: (18, 25, 28)}
+
+
+def load_model():
+    return YOLO(MODEL_PATH)
+
+
+def detect(model, image, conf=0.25, imgsz=640):
+    """Satu inference. Hasil: daftar (class, confidence, x1, y1, x2, y2) dalam piksel."""
+    result = model.predict(image, conf=conf, imgsz=imgsz, verbose=False)[0]
+    boxes = []
+    for (x1, y1, x2, y2), k, c in zip(result.boxes.xyxy.tolist(), result.boxes.cls.tolist(), result.boxes.conf.tolist()):
+        boxes.append((model.names[int(k)], c, int(x1), int(y1), int(x2), int(y2)))
+    return boxes
+
+
+def count(boxes):
+    """Jumlah bounding box per class, dalam urutan car, van, bus."""
+    tally = Counter(box[0] for box in boxes)
+    return {name: tally.get(name, 0) for name in CLASSES}
+
+
+def draw(image, boxes, labels=None):
+    """Gambar bounding box dan labelnya di salinan gambar. labels: teks pengganti per box (dipakai untuk ID di video)."""
+    out = image.copy()
+    scale = max(out.shape[:2]) / 1280                      # tebal garis dan huruf ikut ukuran gambar
+    thick, font = max(2, round(2 * scale)), 0.5 * max(scale, 0.8)
+    for n, (name, conf, x1, y1, x2, y2) in enumerate(boxes):
+        text = labels[n] if labels else f"{name} {conf:.2f}"
+        cv2.rectangle(out, (x1, y1), (x2, y2), COLORS[name], thick)
+        (w, h), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, font, 1)
+        top = max(y1 - h - 8, 0)
+        cv2.rectangle(out, (x1, top), (x1 + w + 8, top + h + 8), COLORS[name], -1)
+        cv2.putText(out, text, (x1 + 4, top + h + 4), cv2.FONT_HERSHEY_SIMPLEX, font, TEXT_ON[name], 1, cv2.LINE_AA)
+    return out
+
+
+# ====================================================================================================
+# 2. VIDEO: tracking dan line crossing
+# ====================================================================================================
 
 # Kendaraan bukan class (truk, pikap, truk boks): model E12 tidak mengenalnya. Model umum YOLO26m pretrained COCO
 # punya class truck (nomor 7), jadi model itu dipakai khusus untuk mencari kendaraan ini.
@@ -126,8 +181,43 @@ def tag(out, text, y, left=False):
     cv2.putText(out, text, (x + pad, y - pad), cv2.FONT_HERSHEY_SIMPLEX, scale, (51, 26, 16), 1, cv2.LINE_AA)
 
 
+# ====================================================================================================
+# 3. ANALISIS: arus dan status ruas, estimasi pendapatan. Sumber angka ruas jalan: PKJI 2023
+# ====================================================================================================
+
+# Ekuivalensi mobil penumpang. PKJI 2023 Tabel 4-11: kendaraan sedang (bus besar, truk besar) 1,3.
+# Non class memakai 1,3; catatan: PKJI menggolongkan pikap dan truk kecil sebagai mobil penumpang (1,0).
+EMP = {"car": 1.0, "van": 1.0, "bus": 1.3, "non class": 1.3}
+DJ_LIMIT = 0.85                                 # batas derajat kejenuhan
+TARIF_DEFAULT = {"car": 35000, "van": 35000, "bus": 45000, "non class": 45000}   # contoh tarif flat masuk kawasan (Ancol); non class = bus (asumsi)
+
+
+def flow_per_hour(total, seconds):
+    """Arus: jumlah kendaraan yang melintas, diubah ke kendaraan per jam."""
+    return total / seconds * 3600
+
+
+def equivalent_flow(counts, seconds):
+    """Arus setara (SMP/jam): tiap class dikali EMP-nya."""
+    return sum(counts[name] * EMP[name] for name in counts) / seconds * 3600
+
+
+def saturation(smp_per_hour, lanes, capacity_per_lane):
+    """Derajat kejenuhan = arus setara ÷ kapasitas ruas."""
+    return smp_per_hour / (lanes * capacity_per_lane)
+
+
+def status(dj):
+    return "Masih baik" if dj <= DJ_LIMIT else "Perlu penanganan"
+
+
+def revenue(counts, tarif):
+    """Estimasi pendapatan GPO = jumlah masuk tiap class × tarifnya."""
+    return sum(counts[name] * tarif[name] for name in counts)
+
+
 if __name__ == "__main__":
-    # Memproses rekaman penuh di PC: menulis video hasil dan hitungan akhir untuk halaman Pantau
+    # Memproses rekaman penuh di PC ber-GPU: menulis video hasil dan hitungan akhir untuk halaman Pantau
     source, video_out, json_out, case = sys.argv[1:5]
     cap = cv2.VideoCapture(source)
     fps, total_frames = cap.get(cv2.CAP_PROP_FPS), cap.get(cv2.CAP_PROP_FRAME_COUNT)
