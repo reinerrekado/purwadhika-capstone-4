@@ -27,7 +27,7 @@ st.caption(f"{source['caption']} · {number(seconds)} detik · **rekaman, bukan 
 settings = (f"Diproses di PC dengan vehicle/video.py: model {report['model']} · image size {report['imgsz']} · confidence threshold "
             f"{number(report['conf'], 2)} · frame sampling 1 dari {report['stride']} · counting line di {report['line']:.0%} tinggi frame"
             f"{' · di atas garis tipis (zona hitung) kotak tidak digambar, karena di sana kendaraan terlalu kecil dan class-nya sering salah' if mode == 'Ruas jalan' else ''}. "
-            + ("Di potongan 60 detik yang dihitung manual, model menghitung 38 dari 54 kendaraan yang lewat; 19 di antaranya truk, yang bukan class."
+            + ("Di dua potongan 60 detik rekaman tol yang dihitung manual, model menghitung 54 dari 54 kendaraan (pagi) dan 74 dari 78 (sore, tanpa motor)."
                if mode == "Ruas jalan" else "Belum dibandingkan dengan hitungan manual."))
 
 if mode == "GPO":
@@ -37,10 +37,10 @@ if mode == "GPO":
         k1, k2, k3 = st.columns(3)
         with st.container(key="ubin_tarif"):
             st.markdown("**Tarif per kendaraan (Rp)**")
-            cols = st.columns(3)
+            cols = st.columns(len(analysis.TARIF_DEFAULT))
             tarif = {name: cols[n].number_input(name.capitalize(), value=value, step=5000, min_value=0)
                      for n, (name, value) in enumerate(analysis.TARIF_DEFAULT.items())}
-            st.caption("Estimasi pendapatan = jumlah masuk tiap class × tarifnya. Tarif bawaan: contoh tiket masuk kawasan.")
+            st.caption("Estimasi pendapatan = jumlah masuk tiap class × tarifnya. Tarif bawaan: contoh tiket masuk kawasan; non class disamakan dengan bus (asumsi).")
         k1.metric("Kendaraan masuk", sum(entered.values()), border=True)
         k2.metric("Kendaraan keluar", sum(counts["Keluar"].values()), border=True)
         k3.metric("Estimasi pendapatan", rupiah(analysis.revenue(entered, tarif)), border=True)
@@ -80,7 +80,8 @@ with side:
         rows.append({"Arah": way, **{k.capitalize(): v for k, v in counts[way].items()}, "Melintas": sum(counts[way].values()),
                      "Arus (kend/jam)": number(flow), "Arus setara (SMP/jam)": number(smp), "Derajat kejenuhan": number(dj, 2), "Status": status,
                      "_flow": flow, "_dj": dj})
-    st.caption("Garis hitam pada meter adalah batas 0,85. Derajat kejenuhan = arus setara ÷ kapasitas. Sumber: PKJI 2023. Truk bukan class; sebagian ikut terhitung sebagai car.")
+    st.caption("Garis hitam pada meter adalah batas 0,85. Derajat kejenuhan = arus setara ÷ kapasitas. Sumber: PKJI 2023. "
+               "Bobot (EMP): car dan van 1,0; bus dan non class 1,3 (kendaraan sedang menurut PKJI; pikap sebenarnya 1,0).")
 
 busiest = max(rows, key=lambda r: r["_flow"])
 kpi[0].metric("Kendaraan melintas", sum(r["Melintas"] for r in rows), border=True)

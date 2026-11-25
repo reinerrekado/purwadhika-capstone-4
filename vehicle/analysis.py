@@ -3,9 +3,11 @@
 Sumber angka ruas jalan: Pedoman Kapasitas Jalan Indonesia (PKJI) 2023.
 """
 
-EMP = {"car": 1.0, "van": 1.0, "bus": 1.3}      # ekuivalensi mobil penumpang tiap class
+# Ekuivalensi mobil penumpang. PKJI 2023 Tabel 4-11: kendaraan sedang (bus besar, truk besar) 1,3.
+# Non class memakai 1,3; catatan: PKJI menggolongkan pikap dan truk kecil sebagai mobil penumpang (1,0).
+EMP = {"car": 1.0, "van": 1.0, "bus": 1.3, "non class": 1.3}
 DJ_LIMIT = 0.85                                 # batas derajat kejenuhan
-TARIF_DEFAULT = {"car": 35000, "van": 35000, "bus": 45000}   # contoh tarif flat masuk kawasan (Ancol)
+TARIF_DEFAULT = {"car": 35000, "van": 35000, "bus": 45000, "non class": 45000}   # contoh tarif flat masuk kawasan (Ancol); non class = bus (asumsi)
 
 
 def flow_per_hour(total, seconds):

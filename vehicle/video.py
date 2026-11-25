@@ -12,7 +12,14 @@ import time
 import cv2
 from ultralytics import YOLO
 
-from vehicle.detect import CLASSES, MODEL_PATH, draw
+from vehicle.detect import CLASSES, MODEL_PATH, NON_CLASS, draw
+
+# Kendaraan bukan class (truk, pikap, truk boks): model E12 tidak mengenalnya. Model umum YOLO26m pretrained COCO
+# punya class truck (nomor 7), jadi model itu dipakai khusus untuk mencari kendaraan ini.
+OTHER_PATH = "models/yolo26m_coco.pt"
+TRUCK = [7]
+NAMES = CLASSES + [NON_CLASS]
+OVERLAP = 0.5       # dua kotak dianggap kendaraan yang sama bila IoU-nya minimal 0,5
 
 # Pengaturan tiap kasus. line: posisi counting line dari atas frame (0-1).
 # point: titik acuan bounding box yang harus melintasi garis (tengah untuk CCTV, bawah untuk gerbang).
@@ -25,39 +32,61 @@ SETTINGS = {
 }
 
 
+def iou(a, b):
+    """Seberapa bertumpuk dua kotak: 0 = terpisah, 1 = sama persis."""
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = w * h
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
 def run(path, case, conf=0.25, imgsz=640, panel=True):
     """Generator. Tiap frame yang diambil menghasilkan (frame bergambar, hitungan sejauh ini, detik video).
     panel=False: hitungan tidak digambar di frame (halaman Coba sudah menampilkannya di atas video)."""
     s = SETTINGS[case]
     up, down = s["ways"]
-    model = YOLO(MODEL_PATH)                 # model baru tiap video, supaya ID tracking mulai dari nol
+    model, other = YOLO(MODEL_PATH), YOLO(OTHER_PATH)   # model baru tiap video, supaya ID tracking mulai dari nol
     cap = cv2.VideoCapture(path)
     fps = cap.get(cv2.CAP_PROP_FPS)
-    last_y, counted = {}, {}                 # posisi terakhir tiap ID, dan arah ID yang sudah dihitung
-    counts = {way: {name: 0 for name in CLASSES} for way in s["ways"]}
+    last_y, counted = {}, {}                 # posisi terakhir tiap ID, dan ID yang sudah dihitung
+    counts = {way: {name: 0 for name in NAMES} for way in s["ways"]}
     n = 0
     while True:
         ok, frame = cap.read()
         if not ok:
             break
         if n % s["stride"] == 0:
-            result = model.track(frame, persist=True, tracker="bytetrack.yaml", conf=conf, imgsz=imgsz, verbose=False)[0]
             height = frame.shape[0]
+            found = []                               # (model, ID, class, confidence, kotak) dari kedua model
+            for source, m, extra in (("e12", model, {}), ("coco", other, {"classes": TRUCK})):
+                result = m.track(frame, persist=True, tracker="bytetrack.yaml", conf=conf, imgsz=imgsz, verbose=False, **extra)[0]
+                ids = result.boxes.id.int().tolist() if result.boxes.id is not None else []
+                for box, k, c, i in zip(result.boxes.xyxy.tolist(), result.boxes.cls.int().tolist(), result.boxes.conf.tolist(), ids):
+                    found.append((source, i, model.names[k] if source == "e12" else NON_CLASS, c, box))
+            vans = [box for source, _, name, _, box in found if name == "van"]
+            trucks = [box for source, _, name, _, box in found if source == "coco"]
             boxes, labels = [], []
-            ids = result.boxes.id.int().tolist() if result.boxes.id is not None else []
-            for (x1, y1, x2, y2), k, c, i in zip(result.boxes.xyxy.tolist(), result.boxes.cls.int().tolist(), result.boxes.conf.tolist(), ids):
+            for source, i, name, c, box in found:
+                # Kendaraan yang dilihat dua model (kotak bertumpuk) dihitung sekali. Aturannya: bila E12 menyebutnya van,
+                # van yang dipakai (model COCO sering menyebut van dan minibus sebagai truk); selain itu non class.
+                if source == "e12":
+                    own = name == "van" or not any(iou(box, t) >= OVERLAP for t in trucks)
+                else:
+                    own = not any(iou(box, v) >= OVERLAP for v in vans)
+                x1, y1, x2, y2 = box
+                y = (y2 if s["point"] == "bawah" else (y1 + y2) / 2) / height
+                # Line crossing: ID dihitung satu kali, saat titiknya pindah ke sisi garis yang lain.
                 # Class yang dihitung = class pada frame saat melintasi garis. Majority vote (class terbanyak selama dilacak)
                 # pernah dicoba dan tidak dipakai: van yang jauh sering terbaca car, jadi kebanyakan van ikut menjadi car.
-                name = model.names[k]
-                y = (y2 if s["point"] == "bawah" else (y1 + y2) / 2) / height
-                # Line crossing: ID dihitung satu kali, saat titiknya pindah ke sisi garis yang lain
-                if i in last_y and i not in counted:
-                    way = down if last_y[i] < s["line"] <= y else up if last_y[i] > s["line"] >= y else None
+                key = (source, i)
+                if key in last_y and key not in counted:
+                    way = down if last_y[key] < s["line"] <= y else up if last_y[key] > s["line"] >= y else None
                     if way:
-                        counted[i] = way
-                        counts[way][name] += 1
-                last_y[i] = y
-                if y >= s["zone"]:                       # hanya kendaraan di dalam zona hitung yang digambar
+                        counted[key] = way
+                        if own:
+                            counts[way][name] += 1
+                last_y[key] = y
+                if own and y >= s["zone"]:               # hanya kendaraan di dalam zona hitung yang digambar
                     boxes.append((name, c, int(x1), int(y1), int(x2), int(y2)))
                     labels.append(f"{name} ID {i}")
             yield draw_frame(frame, boxes, labels, s["line"], counts if panel else None, s["zone"]), counts, n / fps
@@ -77,7 +106,7 @@ def draw_frame(frame, boxes, labels, line, counts, zone=0.0):
         tag(out, "zona hitung: di atas garis ini kotak tidak digambar", int(zone * h), left=True)
     if counts is None:
         return out
-    lines = [f"{way}: {sum(c.values())}  (" + ", ".join(f"{n} {c[n]}" for n in CLASSES) + ")" for way, c in counts.items()]
+    lines = [f"{way}: {sum(c.values())}  (" + ", ".join(f"{n} {c[n]}" for n in c) + ")" for way, c in counts.items()]
     scale = max(w, h) / 1280
     size = [cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, 0.7 * scale, 2)[0] for t in lines]
     step = size[0][1] + int(14 * scale)
@@ -115,7 +144,7 @@ if __name__ == "__main__":
         writer.write(frame)
     writer.release()
     s = SETTINGS[case]
-    report = {"case": case, "seconds": round(total_frames / fps, 1), "counts": counts, "model": "E12", "imgsz": 640, "conf": 0.25,
+    report = {"case": case, "seconds": round(total_frames / fps, 1), "counts": counts, "model": "E12 + YOLO26m COCO", "imgsz": 640, "conf": 0.25,
               "stride": s["stride"], "line": s["line"], "point": s["point"],
               "process_seconds": round(time.time() - start)}
     json.dump(report, open(json_out, "w"), indent=1, ensure_ascii=False)

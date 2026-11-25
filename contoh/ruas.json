@@ -3,21 +3,23 @@
  "seconds": 185.3,
  "counts": {
   "Arah Cimanggis": {
-   "car": 61,
+   "car": 55,
    "van": 3,
-   "bus": 0
+   "bus": 0,
+   "non class": 30
   },
   "Arah Cibitung": {
-   "car": 71,
+   "car": 66,
    "van": 7,
-   "bus": 1
+   "bus": 0,
+   "non class": 28
   }
  },
- "model": "E12",
+ "model": "E12 + YOLO26m COCO",
  "imgsz": 640,
  "conf": 0.25,
  "stride": 2,
  "line": 0.38,
  "point": "tengah",
- "process_seconds": 164
+ "process_seconds": 203
 }

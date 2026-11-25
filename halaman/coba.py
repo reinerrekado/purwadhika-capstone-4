@@ -66,6 +66,7 @@ with work:
         key = SAMPLES[case]
         ways = video.SETTINGS[key]["ways"]
         st.caption(f"Video contoh 30 detik. Kendaraan dihitung saat titik {video.SETTINGS[key]['point']} bounding box-nya melintasi garis putih. "
+                   "Car, van, bus dari model E12; non class (truk, pikap, truk boks; kotak putih) dari model YOLO26m pretrained COCO. "
                    f"Frame sampling 1 dari {video.SETTINGS[key]['stride']}."
                    + (" Di atas garis tipis (zona hitung) kotak tidak digambar: di sana kendaraan terlalu kecil dan class-nya sering salah." if video.SETTINGS[key]["zone"] else ""))
         if st.button(f"Jalankan video contoh {case.lower()}", type="primary"):
@@ -78,7 +79,7 @@ with work:
                 for slot, way in zip(metric_slots, ways):
                     with slot.container():   # total per arah, dan rinciannya per class, diperbarui tiap frame
                         st.metric(way, sum(counts[way].values()), border=True)
-                        st.caption(" · ".join(f"{name} {counts[way][name]}" for name in detect.CLASSES))
+                        st.caption(" · ".join(f"{name} {n}" for name, n in counts[way].items()))
                 # Frame dikirim ke browser paling sering dua kali per detik. Kalau lebih sering, browser
                 # belum selesai memuat satu frame saat frame berikutnya datang, dan gambar tidak pernah muncul.
                 if time.time() - shown >= 0.5:

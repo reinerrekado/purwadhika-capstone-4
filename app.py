@@ -16,5 +16,5 @@ page = st.navigation([
     st.Page("halaman/coba.py", title="Coba", icon=":material/play_circle:", url_path="coba"),
     st.Page("halaman/kinerja.py", title="Kinerja model", icon=":material/monitoring:", url_path="kinerja"),
 ])
-st.sidebar.caption("Model E12 · YOLO26n\n\nMenghitung car, van, dan bus. Truk bukan class: sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car.")
+st.sidebar.caption("Model E12 · YOLO26n, ditambah YOLO26m COCO untuk non class\n\nVideo: car, van, dan bus dari E12; truk, pikap, dan truk boks dihitung sebagai non class. Foto: E12 saja.")
 page.run()

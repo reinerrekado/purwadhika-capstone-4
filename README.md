@@ -18,10 +18,10 @@ Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun l
 ## Cara kerja
 
 1. **Foto:** satu inference, lalu bounding box dihitung per class.
-2. **Video:** inference tiap frame yang diambil (frame sampling), **tracking** (ByteTrack) memberi tiap kendaraan ID yang tetap, lalu **line crossing**: tiap ID dihitung satu kali saat titik acuan bounding box-nya melintasi counting line. Arah gerak menentukan arahnya. Class yang dihitung adalah class pada frame saat kendaraan melintasi garis (majority vote pernah dicoba dan tidak dipakai; alasannya di halaman Kinerja model).
+2. **Video:** inference tiap frame yang diambil (frame sampling), **tracking** (ByteTrack) memberi tiap kendaraan ID yang tetap, lalu **line crossing**: tiap ID dihitung satu kali saat titik acuan bounding box-nya melintasi counting line. Arah gerak menentukan arahnya. Di video ada model kedua, YOLO26m pretrained COCO, yang hanya mencari truk (class truck): kendaraan ini dihitung sebagai **non class**. Kendaraan yang dilihat dua model dihitung sekali; bila E12 menyebutnya van, van yang dipakai. Class yang dihitung adalah class pada frame saat kendaraan melintasi garis (majority vote pernah dicoba dan tidak dipakai; alasannya di halaman Kinerja model).
 3. **Analisis:**
-   - Ruas jalan: arus = hitungan ÷ durasi × 3.600; arus setara = car × 1,0 + van × 1,0 + bus × 1,3 (SMP/jam); derajat kejenuhan = arus setara ÷ (jumlah lajur × kapasitas per lajur); di atas 0,85 berarti perlu penanganan. Sumber: Pedoman Kapasitas Jalan Indonesia (PKJI) 2023.
-   - GPO: estimasi pendapatan = jumlah masuk tiap class × tarif. Tarif bawaan adalah contoh tarif flat masuk kawasan dan bisa diubah.
+   - Ruas jalan: arus = hitungan ÷ durasi × 3.600; arus setara = car × 1,0 + van × 1,0 + bus × 1,3 + non class × 1,3 (SMP/jam); derajat kejenuhan = arus setara ÷ (jumlah lajur × kapasitas per lajur); di atas 0,85 berarti perlu penanganan. Sumber: Pedoman Kapasitas Jalan Indonesia (PKJI) 2023.
+   - GPO: estimasi pendapatan = jumlah masuk tiap class × tarif. Tarif bawaan adalah contoh tarif flat masuk kawasan dan bisa diubah; non class disamakan dengan bus (asumsi).
 
 Rekaman penuh di halaman Pantau diproses lebih dulu di PC ber-GPU dengan kode yang sama (`vehicle/video.py`), karena Streamlit Community Cloud tidak punya GPU.
 
@@ -36,6 +36,7 @@ vehicle/
   analysis.py          arus, derajat kejenuhan, estimasi pendapatan
   ui.py                format angka, tabel, kartu arah
 models/best.pt         model terpilih E12 (YOLO26n)
+models/yolo26m_coco.pt model kedua untuk non class di video (YOLO26m pretrained COCO, Ultralytics)
 contoh/                video dan foto contoh, hitungan rekaman penuh
 data/                  angka untuk halaman Kinerja model
 aset/                  logo dan gaya tampilan
@@ -52,9 +53,9 @@ training/              fase offline: penyiapan data, training, evaluasi, experim
 
 ## Batas
 
-1. Truk dan motor bukan class. Truk sebagian tidak terdeteksi, sebagian ikut terhitung sebagai car; di bagian jauh frame truk sering berlabel bus, jadi video hanya menggambar kotak di zona hitung dan hitungan diambil di garis.
+1. Truk dan motor bukan class E12. Di video, truk, pikap, dan truk boks dihitung sebagai non class oleh model kedua (YOLO26m pretrained COCO, class truck). Model kedua kadang menyebut van, minibus, atau bus sebagai truk: van dibiarkan menang, tetapi bus di video bisa tercatat non class (di potongan sore, model 0 bus, E12 saja 1 per arah). Motor tidak dihitung. Di foto, hanya E12: truk tidak dihitung, atau terhitung sebagai car. Di bagian jauh frame, truk sering berlabel bus, jadi video hanya menggambar kotak di zona hitung.
 2. Bus yang terlihat dari belakang sering terlewat.
-3. Hitungan video lebih rendah dari jumlah kendaraan yang lewat: di satu potongan 60 detik yang dihitung manual lewat 54 kendaraan (35 kendaraan class, 19 truk termasuk pikap dan truk boks) dan model menghitung 38, sekitar 70%. Arus dan derajat kejenuhan karena itu lebih rendah dari keadaan sebenarnya. Satu potongan dan satu penghitung: temuan awal, bukan angka akurasi.
+3. Hitungan video dibandingkan dengan hitungan manual di dua potongan 60 detik. Pagi (Cimanggis 24 November): lewat 54 kendaraan, 19 di antaranya truk; model menghitung 54, E12 saja 38. Sore (25 November, potongan diundi): lewat 78 kendaraan tanpa 5 motor, 20 di antaranya truk; model menghitung 74, E12 saja 59. Model kedua dan aturannya dipilih di potongan pagi; potongan sore adalah ujinya. Dua potongan dan satu penghitung: temuan awal, bukan angka akurasi.
 4. Saat macet, kendaraan yang berhenti tidak melintasi garis, jadi arus terbaca rendah.
 5. Di foto jalan padat, model menemukan sekitar 4 dari 10 kendaraan (field test, uji di luar domain).
 6. Van dan car masih tertukar: di Cimanggis 24 November 2 dari 15 van terbaca car dan 4 kendaraan bukan van disebut van; di parkiran Nissan Serena (van) terhitung car.

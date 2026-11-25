@@ -6,10 +6,11 @@ from ultralytics import YOLO
 
 MODEL_PATH = "models/best.pt"           # model E12 (YOLO26n)
 CLASSES = ["car", "van", "bus"]         # urutan selalu car, van, bus
+NON_CLASS = "non class"                 # kendaraan yang bukan class E12 (truk, pikap, truk boks), dari model COCO di video
 
 # Warna bounding box dalam urutan OpenCV (biru, hijau, merah), dari token design system
-COLORS = {"car": (214, 87, 21), "van": (154, 50, 168), "bus": (34, 164, 224)}
-TEXT_ON = {"car": (255, 255, 255), "van": (255, 255, 255), "bus": (18, 25, 28)}
+COLORS = {"car": (214, 87, 21), "van": (154, 50, 168), "bus": (34, 164, 224), NON_CLASS: (255, 255, 255)}
+TEXT_ON = {"car": (255, 255, 255), "van": (255, 255, 255), "bus": (18, 25, 28), NON_CLASS: (18, 25, 28)}
 
 
 def load_model():

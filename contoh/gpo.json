@@ -3,21 +3,23 @@
  "seconds": 246.4,
  "counts": {
   "Keluar": {
-   "car": 3,
+   "car": 2,
    "van": 0,
-   "bus": 0
+   "bus": 0,
+   "non class": 1
   },
   "Masuk": {
    "car": 9,
    "van": 0,
-   "bus": 0
+   "bus": 0,
+   "non class": 0
   }
  },
- "model": "E12",
+ "model": "E12 + YOLO26m COCO",
  "imgsz": 640,
  "conf": 0.25,
  "stride": 3,
  "line": 0.64,
  "point": "bawah",
- "process_seconds": 185
+ "process_seconds": 288
 }
