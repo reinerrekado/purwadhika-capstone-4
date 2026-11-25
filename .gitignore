@@ -9,6 +9,7 @@ media/
 # Hasil training: hanya model terpilih yang masuk GitHub
 models/*
 !models/best.pt
+!models/yolo26m_coco.pt
 runs/
 training/runs/
 
@@ -23,3 +24,4 @@ prompt-inisiasi.md
 .claude/
 *.pt
 !models/best.pt
+!models/yolo26m_coco.pt
