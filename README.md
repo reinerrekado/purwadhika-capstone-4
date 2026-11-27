@@ -47,7 +47,7 @@ Soal meminta, minimal, jumlah kendaraan per class dari satu gambar. Tambahannya 
 | 3 | Uji CCTV: class benar per kendaraan | rekaman kamera yang sama pada hari lain (temporal hold-out) | Apakah class-nya benar di kamera tujuan? |
 | 4 | Hitungan manual | dua potongan 60 detik, dihitung manusia (`data/hitungan_manual.csv`) | Apakah hitungan video sama dengan yang sungguh lewat? |
 
-**Acceptance criteria.** Tidak ada target angka mAP yang ditetapkan di awal; patokannya E2 (mAP50 0,902 pada dataset tanpa data leakage). Untuk tiap keputusan model, aturannya ditulis sebelum hasil uji dilihat:
+**Acceptance criteria.** Patokan dari Pak Herman: mAP50 minimal 0,85 dan AP50 tiap class minimal 0,80. E12: mAP50 0,881; AP50 terendah 0,833 (car); bus 0,929, van 0,880 (`data/experiments.csv`). Untuk tiap keputusan model, aturannya ditulis sebelum hasil uji dilihat:
 
 - **E12 menggantikan E11** bila di rekaman baru bus dan van lebih tepat, dan mAP50 test set tidak turun lebih dari 3 poin. Hasil: van lebih tepat, bus seri. Aturan tidak terpenuhi penuh; E12 tetap dipakai atas keputusan pemilik proyek dan ditulis sebagai batas.
 - **E13 (class truck)** harus lolos empat syarat. Hasil: gagal tiga, tidak dipakai.
@@ -84,13 +84,14 @@ Rekaman penuh di halaman Pantau diproses lebih dulu di PC ber-GPU dengan kode ya
 |---|---|---|
 | Pantau | Video hasil rekaman penuh, hitungan per arah, arus dan status ruas atau estimasi pendapatan, unduh CSV | Hitungan dibaca dari berkas; hanya rumus yang dihitung |
 | Coba | Satu foto contoh dan satu video contoh 30 detik per kasus (tol, parkir); confidence threshold dan image size bisa diatur | Model bekerja langsung di server (CPU) |
-| Kinerja model | Tiga belas eksperimen dan alasannya, domain adaptation, kurva training, confusion matrix, field test, uji CCTV, batas | Tidak ada |
+| Kinerja model | Model card E12: model dan data, metric, grafik empat model pada tiga ukuran, kegunaan dan batas, empat lapis uji; rincian (tiga belas eksperimen, domain adaptation, kurva training, confusion matrix, field test, uji CCTV) dilipat | Tidak ada |
 
 ## Hasil singkat
 
-- **Test set (220 image):** mAP50 0,881, mAP50-95 0,694.
+- **Test set (220 image):** mAP50 0,881, mAP50-95 0,694, precision 0,857, recall 0,799 (precision dan recall dari Ultralytics: pada confidence yang memaksimalkan F1, rata-rata per class).
 - **Field test (15 foto jalan dari luar dataset):** sekitar 4 dari 10 kendaraan ditemukan.
 - **Hitungan manual, potongan uji 60 detik CCTV tol:** model menghitung 74 dari 78 kendaraan; E12 saja 59, karena truk bukan class di dataset.
+- **E12 lawan E2 di CCTV (`data/uji_e2.csv`):** mAP50 E2 di test set 2,2 poin lebih tinggi (0,902 lawan 0,881), tetapi di potongan uji sore E2 + YOLO26m menghitung 69 dari 78, E12 + YOLO26m 74 (selisih per arah 9 lawan 4); bus di Cawang 23 November terhitung bus: E2 0 dari 2, E12 2 dari 2 (ditambah 1 truk boks terhitung bus). Potongan pagi dipakai memilih model kedua dan aturannya, jadi bukan uji. E12 dijalankan ulang bersama E2 sebagai kontrol, dan angkanya sama dengan angka lama.
 
 ## Batas
 
@@ -101,6 +102,7 @@ Rekaman penuh di halaman Pantau diproses lebih dulu di PC ber-GPU dengan kode ya
 5. Di foto jalan padat, model menemukan sekitar 4 dari 10 kendaraan.
 6. Van dan car masih tertukar.
 7. E12 dipilih walaupun untuk bus hanya seri dengan E11, padahal aturan memilih meminta bus juga lebih tepat.
+8. Label frame CCTV belum bersih: di label akhir ada kendaraan dengan dua bounding box berbeda class, sisa label awal dari model yang tidak terhapus (dua class E12: 5 kendaraan di set 75 frame dan 1 di Cimanggis; class E12 + truk: 45 dan 16). Bounding box truk dilewati `add_frames`, jadi pasangannya ikut masuk training; dampaknya ke E11 dan E12 belum diukur.
 
 Bukti tiap butir ada di halaman Kinerja model.
 

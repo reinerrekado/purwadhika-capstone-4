@@ -1,0 +1,15 @@
+uji,peran,model,arah_cimanggis,arah_cibitung,total,catatan
+Hitungan pagi 24 November (60 detik),memilih model kedua dan aturan,Manual,24,30,54,"Dihitung Reiner, tanpa motor"
+Hitungan pagi 24 November (60 detik),memilih model kedua dan aturan,E12 + YOLO26m,24,30,54,E12 dijalankan ulang sebagai kontrol; angka sama dengan angka lama
+Hitungan pagi 24 November (60 detik),memilih model kedua dan aturan,E2 + YOLO26m,24,27,51,
+Hitungan pagi 24 November (60 detik),memilih model kedua dan aturan,E12 saja,14,24,38,
+Hitungan pagi 24 November (60 detik),memilih model kedua dan aturan,E2 saja,14,22,36,
+Hitungan sore 25 November (60 detik),uji,Manual,46,32,78,"Dihitung Reiner, tanpa 5 motor"
+Hitungan sore 25 November (60 detik),uji,E12 + YOLO26m,45,29,74,E12 dijalankan ulang sebagai kontrol; angka sama dengan angka lama
+Hitungan sore 25 November (60 detik),uji,E2 + YOLO26m,46,23,69,
+Hitungan sore 25 November (60 detik),uji,E12 saja,36,23,59,
+Hitungan sore 25 November (60 detik),uji,E2 saja,33,15,48,
+Bus Cawang 23 November,uji,E7,,,0,dari 2 bus sungguhan
+Bus Cawang 23 November,uji,E11,,,2,dari 2 bus sungguhan
+Bus Cawang 23 November,uji,E12,,,2,dari 2 bus sungguhan; ditambah 1 truk boks terhitung bus
+Bus Cawang 23 November,uji,E2,,,0,dari 2 bus sungguhan; kedua bus terhitung car
