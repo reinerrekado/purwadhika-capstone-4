@@ -104,6 +104,12 @@ Rekaman penuh di halaman Pantau diproses lebih dulu di PC ber-GPU dengan kode ya
 
 Bukti tiap butir ada di halaman Kinerja model.
 
+## Data dan lisensi
+
+- **Sumber:** dataset Purwadhika adalah dataset "vehicle-detection" versi 1 di Roboflow Universe, diunggah seorang pengguna Roboflow: https://universe.roboflow.com/personal-project-kej16/vehicle-detection-vznzd-dkl8g/dataset/1
+- **Lisensi:** CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- **Perubahan yang kami buat:** polygon diubah menjadi bounding box; salinan foto yang juga ada di test dibuang dari train dan valid (`prepare`); kendaraan tanpa label di train ditutup kotak abu-abu (`mask`); train ditambah 105 frame CCTV yang kami labeli sendiri (`frames`). Test set tidak diubah. Image dataset tidak disertakan di repo ini; contoh hasil masking ada di `data/contoh_masking.jpg`.
+
 ## Menjalankan
 
 ```bash
