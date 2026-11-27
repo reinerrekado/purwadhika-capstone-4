@@ -302,7 +302,7 @@ MODELS = {"E2": "E2_n_clean_default", "E7": "E7_n_masked_default", "E11": "E11_n
 
 
 def story_data():
-    """Empat model pada tiga ukuran: test set, field test (foto jalan), dan CCTV (hitungan sore dan bus Cawang).
+    """Empat model pada empat lapis uji: test set, field test (foto jalan), bus di CCTV Cawang, dan hitungan di CCTV Cimanggis.
     None = model itu tidak diuji di ukuran tersebut."""
     experiments = pd.read_csv("data/experiments.csv").set_index("name")
     field = pd.read_csv("data/uji_lapangan.csv").query("`Image size` == 1280")
@@ -312,12 +312,12 @@ def story_data():
                          for short, name in MODELS.items()])
 
 
-# Tiap ukuran: judul panel, nilai sempurna (ujung sumbu), dan cara menulis angkanya
+# Tiap lapis uji: judul panel (apa yang diukur · di mana), nilai sempurna (ujung sumbu), dan cara menulis angkanya
 MEASURES = {
-    "mAP50 test set": ("Test set (mAP50)", 1, lambda v: number(v, 3)),
-    "Field test": ("Field test (% ditemukan)", 100, lambda v: f"{number(v, 1)}%"),
-    "CCTV sore": ("CCTV sore (manual 78)", 78, lambda v: f"{v:.0f} dari 78"),
-    "Bus Cawang": ("Bus Cawang (dari 2)", 2, lambda v: f"{v:.0f} dari 2"),
+    "mAP50 test set": ("mAP50 · test set (220 image)", 1, lambda v: number(v, 3)),
+    "Field test": ("Kendaraan ditemukan · field test (15 foto)", 100, lambda v: f"{number(v, 1)}%"),
+    "Bus Cawang": ("Bus dikenali sebagai bus · CCTV Cawang", 2, lambda v: f"{v:.0f} dari 2"),
+    "CCTV sore": ("Hitungan cocok manual · CCTV Cimanggis, 60 detik", 78, lambda v: f"{v:.0f} dari 78"),
 }
 
 
@@ -331,13 +331,14 @@ def story_chart(data):
                 nilai=data[column].fillna(0) / perfect,
                 tulisan=[write(v) if pd.notna(v) else "tidak diuji" for v in data[column]],
                 warna=["E12" if m == "E12" else "lain" for m in data["Model"]])
-            base = alt.Chart(panel, title=alt.Title(title, fontSize=13, fontWeight=500, anchor="start")).encode(
-                y=alt.Y("Model:N", sort=list(MODELS), title=None, axis=alt.Axis(labelFontSize=12, ticks=False, domain=False)))
+            what, where = title.split(" · ")      # dua baris: apa yang diukur, lalu di mana
+            base = alt.Chart(panel, title=alt.Title(what, subtitle=where, fontSize=13, fontWeight=500, subtitleFontSize=11, subtitleColor="#535E78", anchor="start")).encode(
+                y=alt.Y("Model:N", sort=list(MODELS), title=None, axis=alt.Axis(labelFontSize=12, ticks=False, domain=False, labelOverlap=False)))
             bars = base.mark_bar(height=16, cornerRadiusEnd=3).encode(
                 x=alt.X("nilai:Q", scale=alt.Scale(domain=[0, 1.8]), axis=None),
                 color=alt.Color("warna:N", scale=alt.Scale(domain=["E12", "lain"], range=["#1557D6", "#B8C0D2"]), legend=None))
             words = base.mark_text(align="left", dx=5, fontSize=12, color="#101A33").encode(x="nilai:Q", text="tulisan:N")
-            col.altair_chart((bars + words).properties(height=150).configure(background="#FFFFFF"), width="stretch",
+            col.altair_chart((bars + words).properties(height=170).configure(background="#FFFFFF"), width="stretch",
                              alt=f"{title}: " + ", ".join(f"{m} {t}" for m, t in zip(panel["Model"], panel["tulisan"])))
 
 
@@ -359,8 +360,8 @@ def kinerja():
     st.title("Kinerja model")
     st.caption("Model card E12, disusun mengikuti format Model Cards (Mitchell dkk., 2019): model, data, metric, hasil uji, kegunaan, dan batas.")
     finding(st, f"mAP50 E12 di test set {number((e2['mAP50 test set'] - e12['mAP50 test set']) * 100, 1)} poin di bawah E2, "
-                f"tetapi di CCTV tol E12 lebih tepat: hitungan sore {e12['CCTV sore']:.0f} lawan {e2['CCTV sore']:.0f} dari 78 kendaraan, "
-                f"dan bus Cawang {e12['Bus Cawang']:.0f} lawan {e2['Bus Cawang']:.0f} dari 2.")
+                f"tetapi di CCTV tol E12 lebih tepat: bus dikenali {e12['Bus Cawang']:.0f} lawan {e2['Bus Cawang']:.0f} dari 2 (CCTV Cawang), "
+                f"dan hitungan cocok dengan manual {e12['CCTV sore']:.0f} lawan {e2['CCTV sore']:.0f} dari 78 kendaraan (CCTV Cimanggis).")
 
     experiments = pd.read_csv("data/experiments.csv")
     chosen = experiments[experiments["name"] == MODELS["E12"]].iloc[0]
@@ -386,11 +387,11 @@ def kinerja():
                    f"AP50 terendah {number(ap50[lowest], 3)} ({lowest}); " + ", ".join(f"{n} {number(v, 3)}" for n, v in ap50.items()) + ".")
 
     with st.container(key="ubin_cerita"):
-        st.markdown("**Kenapa E12: empat model, tiga ukuran**")
+        st.markdown("**Kenapa E12: empat model di empat lapis uji**")
         story_chart(data)
         st.caption("E2: patokan tanpa data leakage. E7: kendaraan tanpa label di train set ditutup (masking). E11: ditambah 75 frame CCTV. "
                    "E12: ditambah 30 frame Cimanggis. Field test di image size 1280. "
-                   "Hitungan CCTV memakai model ini + YOLO26m untuk non class; E7 dan E11 tidak diuji di potongan itu. "
+                   "Hitungan di CCTV Cimanggis memakai model ini + YOLO26m untuk non class; E7 dan E11 tidak diuji di potongan itu. "
                    f"Di test set keempat model berselisih paling banyak {number((data['mAP50 test set'].max() - data['mAP50 test set'].min()) * 100, 1)} poin; "
                    "di CCTV, model yang ikut dilatih frame CCTV (E11, E12) lebih tepat, walau bus sungguhan di Cawang hanya 2.")
 
