@@ -240,7 +240,7 @@ def coba():
         # (di 1280 bus besar yang dekat bisa hilang; video 640 juga lebih cepat untuk ratusan frame)
         default_size = 1280 if (source, case) == ("Foto contoh", "Parkir") else 640
         imgsz = st.pills("Image size", [640, 1280], default=default_size, key=f"imgsz_{source}_{case}") or default_size
-        st.caption("640 lebih cepat. 1280 untuk kendaraan kecil, jauh, atau tertutup sebagian. Di uji kami: di CCTV, bus besar yang dekat "
+        st.caption("640 lebih cepat. 1280 untuk kendaraan kecil, jauh, atau tertutup sebagian. Di uji saya: di CCTV, bus besar yang dekat "
                    "garis hilang di 1280 tetapi tidak di 640; di parkiran, dua mobil yang tertutup sebagian terlewat di 640. "
                    "Bawaan: foto parkir 1280, foto tol dan video 640.")
 

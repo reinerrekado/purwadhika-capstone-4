@@ -4,6 +4,34 @@ Lalins menghitung kendaraan (car, van, bus) dari rekaman kamera, lalu menyusun l
 
 **Aplikasi:** https://purwadhika-capstone-4.streamlit.app/
 
+## Alur proses
+
+```mermaid
+flowchart TB
+    subgraph S1["1 · eda.ipynb"]
+        direction LR
+        A["Dataset Purwadhika<br/>9.725 image<br/>bus, car, van"] --> B["Temuan EDA<br/>data leakage,<br/>label polygon,<br/>kendaraan tanpa label"]
+    end
+    subgraph S2["2 · trainer.py"]
+        direction LR
+        C["prepare<br/>polygon → bounding box,<br/>data leakage dibuang"] --> D["mask<br/>kendaraan tanpa<br/>label ditutup"] --> E["frames<br/>+105 frame CCTV<br/>dilabeli sendiri"] --> F["train<br/>13 eksperimen"] --> G["uji empat lapis<br/>test set, field test,<br/>CCTV, hitungan manual"] --> N["E12 · YOLO26n<br/>models/best.pt"]
+    end
+    subgraph S3["3 · main.py"]
+        direction LR
+        H["Foto<br/>detect → count<br/>per class"] --> J["Rumus<br/>derajat kejenuhan<br/>estimasi pendapatan"]
+        I["Video<br/>tracking, line crossing,<br/>+ YOLO26m untuk non class"] --> J
+    end
+    subgraph S4["4 · app.py"]
+        direction LR
+        K["Pantau<br/>rekaman penuh<br/>menjadi laporan"] ~~~ L["Coba<br/>inference langsung<br/>foto dan video"] ~~~ M["Kinerja model<br/>model card E12,<br/>bukti uji"]
+    end
+    S1 --> S2 --> S3 --> S4
+    classDef model fill:#1557D6,stroke:#1557D6,color:#ffffff
+    class N model
+```
+
+Dataset Purwadhika diperiksa di notebook, diolah dan dilatih di PC ber-GPU (`trainer.py`), lalu model terpilih E12 dipakai untuk foto dan video (`main.py`) dan ditampilkan di aplikasi Streamlit Community Cloud (`app.py`).
+
 ## Cara membaca repo ini
 
 Tiga file utama, dibaca berurutan, ditambah satu notebook untuk data:
@@ -110,7 +138,7 @@ Bukti tiap butir ada di halaman Kinerja model.
 
 - **Sumber:** dataset Purwadhika adalah dataset "vehicle-detection" versi 1 di Roboflow Universe, diunggah seorang pengguna Roboflow: https://universe.roboflow.com/personal-project-kej16/vehicle-detection-vznzd-dkl8g/dataset/1
 - **Lisensi:** CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-- **Perubahan yang kami buat:** polygon diubah menjadi bounding box; salinan foto yang juga ada di test dibuang dari train dan valid (`prepare`); kendaraan tanpa label di train ditutup kotak abu-abu (`mask`); train ditambah 105 frame CCTV yang kami labeli sendiri (`frames`). Test set tidak diubah. Image dataset tidak disertakan di repo ini; contoh hasil masking ada di `data/contoh_masking.jpg`.
+- **Perubahan yang saya buat:** polygon diubah menjadi bounding box; salinan foto yang juga ada di test dibuang dari train dan valid (`prepare`); kendaraan tanpa label di train ditutup kotak abu-abu (`mask`); train ditambah 105 frame CCTV yang saya labeli sendiri (`frames`). Test set tidak diubah. Image dataset tidak disertakan di repo ini; contoh hasil masking ada di `data/contoh_masking.jpg`.
 
 ## Menjalankan
 

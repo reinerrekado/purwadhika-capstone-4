@@ -24,3 +24,6 @@ prompt-inisiasi.md
 *.pt
 !models/best.pt
 !models/yolo26m_coco.pt
+
+# Skill agen lokal
+.agents/
